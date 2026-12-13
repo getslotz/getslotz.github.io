@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Book your hour — RK</title>
+  <meta name="claude:search" content="A one-hour slot booking page for students, Monday to Saturday from 7 am to midnight. Students pick a day, tap a free hour on a round clock dial and confirm or book on WhatsApp. Calm sunlit bamboo grove with swaying stalks, drifting leaves, light rays and two playful cartoon pandas; every tap sparks a small nature effect. Appointment scheduler, tuition class booking.">
+  <meta name="description" content="Book a one-hour slot with RK, Monday to Saturday, 7 am to midnight.">
+  <meta name="theme-color" content="#cfe3b4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1d331b;        /* deep bamboo shadow — main text */
+      --mute: #5a7052;       /* secondary text */
+      --leaf: #4f9a37;       /* free hours */
+      --leaf-2: #86c25e;
+      --glass: rgba(252, 253, 245, .88);
+      --line: rgba(40, 80, 30, .14);
+      --sun: #f7c64b;        /* your pick, primary action */
+      --coral: #e06c58;      /* booked */
+      --wa: #25d366;
+      --spring: cubic-bezier(.34,1.45,.55,1);
+      --ease: cubic-bezier(.22,1,.36,1);
+      --gap: clamp(10px, 2vmin, 20px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Nunito", ui-rounded, system-ui, sans-serif; color: var(--ink); line-height: 1.45; overflow: hidden;
+      background: linear-gradient(180deg, #f7f4d8 0%, #dcebbf 30%, #a9cf86 62%, #6fa651 85%, #4f8a3b 100%);
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 8px; }
+
+    /* ================= Scene: sunlit bamboo grove ================= */
+    .scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; filter: saturate(.85) brightness(.86); }
+    .scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 40% 55%, rgba(20,40,15,.05), rgba(20,40,15,.22)); }
+    .sunglow { position: absolute; left: 50%; top: -30vh; width: 120vmax; height: 90vh; transform: translateX(-50%);
+      background: radial-gradient(closest-side, rgba(255,250,215,.7), rgba(255,246,200,.3) 45%, transparent 75%); animation: breath 9s ease-in-out infinite alternate; }
+    @keyframes breath { from { opacity: .8; } to { opacity: 1; } }
+    .rays { position: absolute; left: 50%; top: -10vh; width: 0; height: 0; }
+    .ray { position: absolute; left: 0; top: 0; width: 14vmax; height: 130vh; transform-origin: 50% 0;
+      background: linear-gradient(180deg, rgba(255,252,225,.55), rgba(255,252,225,0) 85%); filter: blur(10px); mix-blend-mode: screen;
+      animation: rayPulse 7s ease-in-out infinite alternate; }
+    @keyframes rayPulse { from { opacity: .15; } to { opacity: .4; } }
+    .layer { position: absolute; left: -4%; right: -4%; bottom: 0; height: 100%; }
+    .layer svg { position: absolute; bottom: 0; overflow: visible; }
+    .far { filter: blur(3px); opacity: .55; }
+    .mid { filter: blur(1px); opacity: .85; }
+    .stalk { transform-box: fill-box; transform-origin: 50% 100%; animation: stalk var(--d, 9s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+    @keyframes stalk { from { transform: rotate(calc(var(--a, 1.2deg) * -1)); } to { transform: rotate(var(--a, 1.2deg)); } }
+    .tuft { transform-box: fill-box; transform-origin: 0% 50%; animation: tuft var(--d, 5s) ease-in-out infinite alternate; }
+    @keyframes tuft { from { transform: rotate(-7deg); } to { transform: rotate(6deg); } }
+    .trees { position: absolute; left: -4%; right: -4%; bottom: 0; height: 100%; }
+    .trees svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .tree { transform-box: fill-box; transform-origin: 50% 100%; animation: treeSway var(--d, 11s) ease-in-out infinite alternate; }
+    @keyframes treeSway { from { transform: rotate(-1deg) skewX(-.6deg); } to { transform: rotate(1.1deg) skewX(.7deg); } }
+    .crown { transform-box: fill-box; transform-origin: 50% 100%; animation: crown var(--d, 6s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+    @keyframes crown { from { transform: rotate(-2.4deg) translateX(-2px); } to { transform: rotate(2.4deg) translateX(3px); } }
+    .shimmer { animation: shimmer var(--d, 3.5s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+    @keyframes shimmer { from { opacity: .55; } to { opacity: 1; } }
+    #grass { position: absolute; left: 0; bottom: 0; width: 100%; height: 34vh; display: block; }
+    .bird { position: absolute; top: 0; left: 0; width: 34px; height: 18px; animation: birdFly var(--d, 30s) linear infinite; animation-delay: var(--dl, 0s); }
+    .bird path { transform-box: fill-box; animation: birdFlap .45s ease-in-out infinite alternate; }
+    .bird .r { transform-origin: 0% 100%; } .bird .l { transform-origin: 100% 100%; animation-name: birdFlapL; }
+    @keyframes birdFlap { from { transform: rotate(-22deg); } to { transform: rotate(24deg); } }
+    @keyframes birdFlapL { from { transform: rotate(22deg); } to { transform: rotate(-24deg); } }
+    @keyframes birdFly { 0% { transform: translate(-60px, var(--y, 16vh)) scale(var(--s, .8)); } 50% { transform: translate(50vw, calc(var(--y, 16vh) - 5vh)) scale(var(--s, .8)); } 100% { transform: translate(106vw, calc(var(--y, 16vh) + 2vh)) scale(var(--s, .8)); } }
+    .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; }
+    .ground svg { width: 100%; height: 100%; display: block; }
+    .mote { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fffbe0; box-shadow: 0 0 8px 2px rgba(255,248,200,.9);
+      animation: mote var(--d, 14s) linear infinite; animation-delay: var(--dl, 0s); opacity: 0; }
+    @keyframes mote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .8; } 100% { transform: translate(var(--dx, 30px), -40vh); opacity: 0; } }
+    .fall { position: absolute; top: -6vh; width: 22px; height: 10px; animation: fall var(--d, 16s) linear infinite; animation-delay: var(--dl, 0s); }
+    .fall i { display: block; width: 100%; height: 100%; border-radius: 100% 0; background: linear-gradient(135deg, #9ccf6b, #4f8f36);
+      animation: flutter var(--f, 2.4s) ease-in-out infinite alternate; }
+    @keyframes fall { 0% { transform: translate(0, 0); } 25% { transform: translate(40px, 30vh); } 50% { transform: translate(-20px, 58vh); } 75% { transform: translate(50px, 85vh); } 100% { transform: translate(10px, 112vh); } }
+    @keyframes flutter { from { transform: rotate(-35deg) scaleX(1); } to { transform: rotate(50deg) scaleX(.55); } }
+
+    /* Real photo background (Unsplash License) with a slow living camera move */
+    .photo-bg { position: absolute; inset: -6%; background: #4f7a3a url("https://images.unsplash.com/photo-1699689171730-9f4f52c7c6ef?fm=jpg&q=70&w=2400&auto=format&fit=crop") center 40% / cover no-repeat;
+      animation: kenburns 70s ease-in-out infinite alternate; filter: brightness(.8) saturate(.92) contrast(1.02); }
+    @keyframes kenburns { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.12) translate(-2%, -1.5%); } }
+    #farLayer, #midLayer, #nearLayer, #trees, .ground { display: none; }
+    .sunglow { opacity: .55; }
+    .ph { position: relative; margin: 0 0 clamp(8px, 1.4vmin, 14px); height: clamp(70px, 15vh, 140px); border-radius: 18px; overflow: hidden; flex: none; box-shadow: 0 8px 20px rgba(20,40,10,.2); }
+    .ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; display: block; animation: phZoom 18s ease-in-out infinite alternate; }
+    @keyframes phZoom { from { transform: scale(1); } to { transform: scale(1.1); } }
+    .ph figcaption { position: absolute; left: 10px; bottom: 8px; background: rgba(15,30,12,.72); color: #fff; font-size: .78rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+    .ticket .tph { height: 150px; overflow: hidden; }
+    .ticket .tph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; animation: phZoom 14s ease-in-out infinite alternate; }
+    .credit { position: fixed; right: 10px; bottom: 6px; z-index: 4; font-size: 12px; color: rgba(255,255,255,.92); text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    .credit a { color: inherit; }
+    @media (max-height: 520px) and (orientation: landscape) { .ph { display: none; } }
+    @media (max-width: 760px) and (orientation: portrait) { .ph { height: 18vh; } .credit { font-size: 11px; bottom: 2px; } }
+    /* Pandas (original drawings) */
+    .pandas { position: fixed; left: 6px; bottom: -4px; width: clamp(150px, 17vw, 240px); z-index: 3; pointer-events: none; }
+    .pandas svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .pandas .hit { pointer-events: auto; cursor: pointer; }
+    .chew { animation: chew 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 90%; }
+    @keyframes chew { 0%,100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(-2deg) translateY(1.5px); } }
+    .stick { animation: stick 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 20% 90%; }
+    @keyframes stick { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+    .roll { animation: roll 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 80%; }
+    @keyframes roll { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+    .paw { transform-box: fill-box; transform-origin: 50% 100%; animation: paw 1.6s ease-in-out infinite alternate; }
+    .paw.b { animation-delay: -.8s; animation-duration: 1.9s; }
+    @keyframes paw { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+    .blink { animation: blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+    .blink.b { animation-delay: -2.3s; }
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    .ear { animation: ear 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes ear { 0%, 80%, 100% { transform: rotate(0); } 84% { transform: rotate(-12deg); } 88% { transform: rotate(6deg); } }
+    .smile, .joy, .puff { opacity: 0; transition: opacity .2s; }
+    .pandas.laugh .smile, .pandas.laugh .joy, .pandas.fight .smile { opacity: 1; }
+    .pandas.laugh .mouth, .pandas.laugh .blink, .pandas.fight .mouth { opacity: 0; }
+    .pandas.laugh .p1, .pandas.laugh .p2 { animation: giggle .22s ease-in-out 12 alternate; }
+    .pandas.laugh .p2 { animation-delay: .08s; }
+    @keyframes giggle { from { transform: translateY(0) rotate(-1.8deg); } to { transform: translateY(-4px) rotate(1.8deg); } }
+    .pandas.fight .p1 { animation: fightA 1.15s ease-in-out 3; }
+    .pandas.fight .p2 { animation: fightB 1.15s ease-in-out 3; }
+    @keyframes fightA { 0%,100% { transform: none; } 28% { transform: translate(15px,-6px) rotate(8deg); } 42% { transform: translate(19px,0) rotate(4deg); } 62% { transform: translate(-10px,3px) rotate(-11deg); } 80% { transform: translate(-4px,0) rotate(-3deg); } }
+    @keyframes fightB { 0%,100% { transform: none; } 28% { transform: translate(-8px,0) rotate(-5deg); } 42% { transform: translate(-17px,-4px) rotate(-4deg); } 62% { transform: translate(8px,0) rotate(7deg); } 80% { transform: translate(2px,0) rotate(1deg); } }
+    .pandas.fight .puff { animation: puff 1.15s ease-out 3; transform-box: fill-box; transform-origin: center; }
+    @keyframes puff { 0%,35% { opacity: 0; transform: scale(.4); } 45% { opacity: 1; transform: scale(1.1); } 70% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; } }
+    .pandas.wave .p2 .paw { animation: bigwave .32s ease-in-out 10 alternate; }
+    @keyframes bigwave { from { transform: rotate(-45deg); } to { transform: rotate(30deg); } }
+    .pandas.wave .p1 .chew { animation: nodYes .4s ease-in-out 6 alternate; }
+    @keyframes nodYes { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(2px); } }
+    .pandas.happy .p1 { animation: hopp .8s var(--spring) 2; }
+    .pandas.happy .p2 { animation: hopp .8s var(--spring) .15s 2; }
+    @keyframes hopp { 40% { transform: translateY(-14px); } 100% { transform: none; } }
+    .p1, .p2 { transform-box: fill-box; }
+
+    /* Tap effects */
+    .fx { position: fixed; z-index: 50; pointer-events: none; left: 0; top: 0; }
+    .fx-leaf { width: 16px; height: 8px; border-radius: 100% 0; background: linear-gradient(135deg, #a8d878, #4f8f36); position: absolute; animation: burst 1.1s var(--ease) forwards; }
+    @keyframes burst { from { transform: translate(-50%, -50%) rotate(0); opacity: 1; } to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); opacity: 0; } }
+    .fx-ring { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 12px rgba(255,250,200,.9); animation: ring .9s var(--ease) forwards; }
+    @keyframes ring { to { transform: scale(7); opacity: 0; } }
+    .fx-bfly { position: absolute; width: 26px; height: 22px; margin: -11px 0 0 -13px; animation: bfly 2.6s ease-in forwards; }
+    .fx-bfly .w { transform-origin: 13px 11px; animation: wflap .14s ease-in-out infinite alternate; }
+    @keyframes wflap { to { transform: scaleX(.2); } }
+    @keyframes bfly { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 30% { transform: translate(30px,-60px) rotate(15deg); } 60% { transform: translate(-20px,-140px) rotate(-10deg); } 100% { transform: translate(60px,-260px) rotate(20deg); opacity: 0; } }
+    .fx-spark { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff8d0; box-shadow: 0 0 10px 3px rgba(255,236,150,.9); animation: spark 1.2s ease-out forwards; }
+    @keyframes spark { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
+    .fx-heart { position: absolute; font-size: 20px; color: #e06c58; animation: heart 1.4s ease-out forwards; }
+    @keyframes heart { from { transform: translate(-50%, -50%) scale(.4); opacity: 1; } to { transform: translate(-50%, -140%) scale(1.3); opacity: 0; } }
+
+    /* ================= App frame: always one screen ================= */
+    .app {
+      position: relative; z-index: 2;
+      height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
+      display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--gap);
+      padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right)) max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+    }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--glass); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+      border: 1px solid rgba(255,255,255,.7); border-radius: 999px; padding: 6px 18px 6px 8px; box-shadow: 0 8px 30px rgba(40,70,20,.12);
+      position: relative; z-index: 5;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 8px; }
+    .mark { font-family: "Young Serif", Georgia, serif; font-size: 1.25rem; letter-spacing: .01em; }
+    .owl { position: relative; width: 38px; height: 38px; cursor: pointer; flex: none; }
+    .owl svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .owl .head { transform-box: fill-box; transform-origin: 50% 90%; animation: nod 4s ease-in-out infinite; }
+    @keyframes nod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+    .owl.flap .head { animation: wiggle .6s var(--spring); }
+    @keyframes wiggle { 30% { transform: rotate(-12deg) scale(1.08); } 65% { transform: rotate(10deg); } 100% { transform: none; } }
+    .owl-say {
+      position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-30%) scale(.8); transform-origin: 30% 0;
+      background: #1d331b; color: #fff; font-size: .8rem; font-weight: 700; white-space: nowrap;
+      padding: 6px 11px; border-radius: 10px; box-shadow: 0 6px 18px rgba(20,40,10,.25);
+      opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--spring); z-index: 10;
+    }
+    .owl-say::before { content: ""; position: absolute; top: -5px; left: 30%; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+    .owl.talk .owl-say { opacity: 1; transform: translateX(-30%) scale(1); }
+    .hours { color: var(--mute); font-size: .92rem; font-weight: 700; }
+
+    .layout { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); gap: var(--gap); }
+    .panel { min-height: 0; border-radius: 28px; padding: clamp(14px, 2.4vmin, 24px); }
+    .pick { display: flex; flex-direction: column; gap: clamp(8px, 1.6vmin, 14px); }
+    .details {
+      display: flex; flex-direction: column; overflow-y: auto;
+      background: var(--glass); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      border: 1px solid rgba(255,255,255,.75); box-shadow: 0 18px 50px rgba(40,70,20,.16);
+    }
+
+    h1 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: clamp(1.7rem, 4.6vmin, 2.8rem); line-height: 1; letter-spacing: -.01em; text-shadow: 0 2px 18px rgba(255,255,240,.95), 0 0 2px rgba(255,255,240,.9); }
+    .pick-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .week { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .92rem; white-space: nowrap; }
+    .arrow {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.8); background: var(--glass);
+      backdrop-filter: blur(8px); cursor: pointer; display: grid; place-items: center; transition: transform .25s var(--spring), background .2s;
+    }
+    .arrow:hover:not(:disabled) { background: #fff; }
+    .arrow:active:not(:disabled) { transform: scale(.88); }
+    .arrow:disabled { opacity: .35; cursor: default; }
+
+    .days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.75); border-radius: 18px; padding: 5px; flex: none; box-shadow: 0 8px 26px rgba(40,70,20,.1); }
+    .day {
+      border: 0; background: transparent; border-radius: 14px; padding: clamp(5px, 1vmin, 9px) 2px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; line-height: 1.15; transition: background .25s, transform .3s var(--spring);
+    }
+    .day small { font-size: .74rem; color: var(--mute); font-weight: 700; }
+    .day b { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: clamp(1.15rem, 3vmin, 1.5rem); }
+    .day .free { font-size: .68rem; color: var(--leaf); font-weight: 800; }
+    .day:hover:not(:disabled):not(.on) { background: rgba(255,255,255,.7); }
+    .day:active:not(:disabled) { transform: scale(.94); }
+    .day.on { background: #1d331b; color: #fff; box-shadow: 0 6px 18px rgba(20,40,10,.3); }
+    .day.on small, .day.on .free { color: #dff0c8; }
+    .day:disabled { opacity: .35; cursor: default; }
+
+    /* ---------- Clock ---------- */
+    .clock-wrap { flex: 1 1 auto; min-height: 120px; container-type: size; display: grid; place-items: center; }
+    .dial { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+    .dial::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); background: rgba(252,253,245,.9); box-shadow: 0 24px 70px rgba(20,40,10,.28), inset 0 0 0 1px rgba(255,255,255,.9); }
+    svg.clock { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+    .face { fill: none; stroke: rgba(255,255,255,.8); }
+    .tick { stroke: rgba(29,51,27,.3); stroke-width: 1.5; }
+    .hour-label { fill: var(--ink); font-family: "Nunito", sans-serif; font-size: 14px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: rgba(255,255,245,.85); stroke-width: 4px; }
+    .hour-label.on { fill: #000; }
+
+    .seg { cursor: pointer; transform-origin: 200px 200px; transition: transform .35s var(--spring), fill .25s, opacity .3s; }
+    .seg.free { fill: var(--leaf); fill-opacity: .26; stroke: var(--leaf); stroke-opacity: .8; stroke-width: 1.2; }
+    .seg.free:not(.on):hover, .seg.free:not(.on):focus-visible { fill-opacity: .4; transform: scale(1.035); }
+    .seg:focus, .seg:focus-visible { outline: none; }
+    .seg.free:not(.on):focus-visible { stroke: var(--ink); stroke-width: 2.5; }
+    .seg.booked { fill: url(#hatch); stroke: var(--coral); stroke-opacity: .8; cursor: not-allowed; }
+    .seg.past { fill: rgba(29,51,27,.07); stroke: none; cursor: default; }
+    .seg.free.on { fill: var(--sun); fill-opacity: 1; stroke: #fff; stroke-width: 2; transform: scale(1.07); filter: drop-shadow(0 6px 14px rgba(200,140,20,.45)); }
+    .seg.loading { fill: rgba(29,51,27,.1); stroke: none; animation: breathe 1.4s ease-in-out infinite; cursor: wait; }
+    .seg.enter { animation: grow .55s var(--spring) both; }
+    .seg.taken { animation: taken .9s ease-out; }
+    @keyframes grow { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes breathe { 50% { fill-opacity: .25; } }
+    @keyframes taken { 0%, 40% { stroke-width: 8; } 100% { stroke-width: 1; } }
+    .hand { transform-origin: 200px 200px; transition: transform 1s var(--spring), opacity .4s; }
+    .hand .bf { animation: hover 2.2s ease-in-out infinite; }
+    @keyframes hover { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+    .hand .w { transform-box: fill-box; transform-origin: 100% 50%; animation: wing .22s ease-in-out infinite alternate; }
+    .hand .w.r { transform-origin: 0% 50%; }
+    @keyframes wing { from { transform: scaleX(1); } to { transform: scaleX(.3); } }
+    .now-mark { fill: var(--ink); }
+
+    .center { position: absolute; inset: 30%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+    .center .big { font-family: "Young Serif", Georgia, serif; font-size: clamp(.95rem, 7.4cqmin, 2rem); line-height: 1; white-space: nowrap; }
+    .center .sub { font-size: clamp(.7rem, 3.6cqmin, .92rem); color: var(--mute); margin-top: 6px; font-weight: 700; }
+    .center.swap .big { animation: swapIn .5s var(--ease); }
+    @keyframes swapIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+
+    .legend { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: .82rem; font-weight: 700; color: var(--ink); flex: none; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,245,.9); padding: 2px 9px; border-radius: 99px; }
+    .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .l-free { background: rgba(79,154,55,.3); border: 1px solid var(--leaf); }
+    .l-booked { background: repeating-linear-gradient(45deg, var(--coral) 0 2px, transparent 2px 5px); border: 1px solid var(--coral); }
+    .l-on { background: var(--sun); }
+
+    /* ---------- Details ---------- */
+    .details h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 1.3rem; margin-bottom: clamp(8px, 1.4vmin, 14px); }
+    .field { margin-bottom: clamp(8px, 1.4vmin, 12px); }
+    .field label { display: block; font-size: .85rem; font-weight: 800; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%; background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 14px;
+      padding: clamp(9px, 1.5vmin, 12px) 14px; font-size: 1rem; transition: border-color .2s, box-shadow .2s;
+    }
+    .field textarea { height: clamp(44px, 8vmin, 72px); resize: none; }
+    .field input::placeholder, .field textarea::placeholder { color: #93a68a; }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(79,154,55,.18); }
+
+    .chosen { padding: 11px 14px; border-radius: 14px; background: rgba(255,255,255,.6); border: 1px dashed var(--line); font-size: .94rem; color: var(--mute); font-weight: 600; }
+    .chosen strong { color: var(--ink); }
+    .chosen mark {
+      background: linear-gradient(#0d0d0d, #0d0d0d) no-repeat 0 0 / 0% 100%; color: var(--ink);
+      padding: 2px 8px; border-radius: 7px; font-weight: 800; animation: highlight .6s .1s var(--ease) forwards;
+    }
+    @keyframes highlight { to { background-size: 100% 100%; color: #fff; } }
+    .error { color: #b8442f; font-size: .88rem; font-weight: 800; min-height: 1.3em; margin: 6px 0 4px; }
+    .spacer { flex: 1 1 auto; min-height: 0; }
+
+    .btn {
+      width: 100%; border: 0; border-radius: 999px; padding: clamp(11px, 1.8vmin, 15px) 18px; cursor: pointer;
+      font-size: 1.02rem; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 9px;
+      text-decoration: none; flex: none; transition: transform .25s var(--spring), filter .2s, box-shadow .25s;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-2px); }
+    .btn:active:not(:disabled) { transform: scale(.97); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn svg { width: 20px; height: 20px; flex: none; }
+    .btn.wa { background: var(--wa); color: #05301a; box-shadow: 0 10px 24px rgba(37,211,102,.32); }
+    .btn.go { background: #1d331b; color: #fff; margin-top: 8px; box-shadow: 0 10px 24px rgba(20,40,10,.28); }
+    .btn.ghost { background: rgba(255,255,255,.8); border: 1px solid var(--line); color: var(--ink); margin-top: 10px; }
+    .spin { width: 17px; height: 17px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .mobile-only { display: none !important; }
+    .back { border: 0; background: none; color: var(--mute); font-weight: 800; cursor: pointer; padding: 4px 0; margin-bottom: 6px; text-align: left; }
+
+    /* ---------- Ticket ---------- */
+    .ticket-wrap { min-height: 0; align-self: center; justify-self: center; width: min(460px, 100%); overflow-y: auto; }
+    .ticket { position: relative; background: #fffdf4; color: var(--ink); border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(30,60,20,.3); animation: print .8s var(--ease) both; }
+    @keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-20px); } to { clip-path: inset(0); transform: none; } }
+    .ticket .head { padding: 24px 24px 16px; }
+    .ticket .head p { font-size: .92rem; color: var(--mute); font-weight: 700; }
+    .ticket .head h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: clamp(2rem, 8vmin, 2.7rem); line-height: 1; margin-top: 4px; }
+    .ticket .perf { position: relative; border-top: 2px dashed #d6d2b8; margin: 0 18px; }
+    .ticket .perf::before, .ticket .perf::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #b5d695; }
+    .ticket .perf::before { left: -30px; } .ticket .perf::after { right: -30px; }
+    .ticket dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; padding: 18px 24px 22px; }
+    .ticket dt { color: var(--mute); font-weight: 700; } .ticket dd { font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+    .stamp { position: absolute; top: 166px; right: 20px; z-index: 2; padding: 5px 12px; border: 3px solid #2f8a3c; color: #2f8a3c; border-radius: 10px; font-weight: 900; transform: rotate(-12deg); animation: stamp .5s .7s var(--spring) both; }
+    @keyframes stamp { from { opacity: 0; transform: rotate(-12deg) scale(2.4); } to { opacity: .9; transform: rotate(-12deg) scale(1); } }
+
+    .setup { position: fixed; left: 50%; top: 70px; animation: hideNote 1s 5s forwards; transform: translateX(-50%); z-index: 60; background: #1d331b; color: #fff; border-radius: 12px; padding: 8px 14px; font-size: .82rem; font-weight: 700; max-width: 92vw; }
+    .hidden { display: none !important; }
+    @keyframes hideNote { to { opacity: 0; visibility: hidden; } }
+
+    /* ===== Phone, upright: two screens (pick → details) ===== */
+    @media (max-width: 760px) and (orientation: portrait) {
+      .layout { grid-template-columns: 1fr; }
+      .mobile-only { display: flex !important; }
+      body:not(.step2) .details { display: none; }
+      body.step2 .pick { display: none; }
+      .hours { font-size: .8rem; }
+      .pick { padding-left: 4px; padding-right: 4px; }
+      .pandas { width: 120px; z-index: 1; }
+      h1 { font-size: 1.3rem; white-space: nowrap; }
+      .week { font-size: .8rem; gap: 4px; } .arrow { width: 32px; height: 32px; }
+      .day small { font-size: .66rem; } .day .free { font-size: .6rem; }
+    }
+    /* ===== Phone, sideways ===== */
+    @media (max-height: 520px) and (orientation: landscape) {
+      :root { --gap: 8px; }
+      .top { padding: 3px 14px 3px 6px; }
+      h1 { display: none; }
+      .layout { grid-template-columns: minmax(0, 1fr) minmax(260px, .9fr); }
+      .pick { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0,1fr) auto; gap: 8px 12px; padding: 4px; }
+      .pick-head { grid-column: 1; grid-row: 1; }
+      .days { grid-column: 1; grid-row: 2; grid-template-columns: 1fr; align-content: start; }
+      .day { flex-direction: row; gap: 6px; justify-content: center; padding: 3px 10px; }
+      .day b { font-size: 1rem; }
+      .clock-wrap { grid-column: 2; grid-row: 1 / 4; min-height: 0; }
+      .legend { grid-column: 1; grid-row: 3; flex-direction: column; gap: 3px; align-items: flex-start; }
+      .details h2 { display: none; }
+      .field { margin-bottom: 6px; }
+      .field label { font-size: .76rem; margin-bottom: 2px; }
+      .field input, .field textarea { padding: 7px 11px; font-size: .92rem; }
+      .field textarea { height: 38px; }
+      .chosen { display: none; }
+      .error { min-height: 0; margin: 2px 0; }
+      .btn { padding: 9px 14px; font-size: .92rem; }
+      .btn.go { margin-top: 6px; }
+      .pandas { width: 110px; z-index: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .seg.enter, .ticket, .stamp { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="photo-bg"></div>
+    <div class="sunglow"></div>
+    <div class="rays" id="rays"></div>
+    <div class="layer far" id="farLayer"></div>
+    <div class="trees" id="trees"></div>
+    <div class="layer mid" id="midLayer"></div>
+    <div id="motes"></div>
+    <div class="layer near" id="nearLayer"></div>
+    <div class="ground">
+      <svg viewBox="0 0 1200 220" preserveAspectRatio="none">
+        <path d="M0 90 C 180 60, 360 80, 520 70 S 860 50, 1020 72 S 1160 80, 1200 74 V220 H0Z" fill="#6fa44f"/>
+        <path d="M0 130 C 220 105, 420 125, 640 112 S 1000 100, 1200 118 V220 H0Z" fill="#558d3c"/>
+        <path d="M0 175 C 260 155, 520 172, 760 160 S 1080 156, 1200 166 V220 H0Z" fill="#41762f"/>
+      </svg>
+    </div>
+    <canvas id="grass"></canvas>
+    <div id="birds"></div>
+    <div id="falling"></div>
+  </div>
+
+  <div class="pandas" id="pandas" aria-hidden="true">
+    <svg viewBox="0 0 300 200">
+      <defs>
+        <radialGradient id="fur" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6e8e0"/></radialGradient>
+        <radialGradient id="dark" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#121212"/></radialGradient>
+      </defs>
+      <!-- grass tuft under them -->
+      <ellipse cx="150" cy="196" rx="150" ry="10" fill="#3f742e" opacity=".55"/>
+
+      <!-- Panda 1: sitting, munching bamboo -->
+      <g class="p1 hit" id="pandaA">
+        <ellipse cx="95" cy="160" rx="52" ry="40" fill="url(#fur)"/>
+        <ellipse cx="62" cy="182" rx="20" ry="13" fill="url(#dark)"/><ellipse cx="128" cy="182" rx="20" ry="13" fill="url(#dark)"/>
+        <ellipse cx="62" cy="184" rx="9" ry="6" fill="#4a3a33"/><ellipse cx="128" cy="184" rx="9" ry="6" fill="#4a3a33"/>
+        <path d="M48 128 C 60 118, 130 118, 142 128 L 140 146 C 120 138, 70 138, 50 146 Z" fill="url(#dark)"/>
+        <g class="chew">
+          <g class="ear"><circle cx="66" cy="70" r="15" fill="url(#dark)"/></g>
+          <g class="ear" style="animation-delay:-3s"><circle cx="124" cy="70" r="15" fill="url(#dark)"/></g>
+          <ellipse cx="95" cy="96" rx="44" ry="38" fill="url(#fur)"/>
+          <ellipse cx="78" cy="94" rx="11" ry="14" fill="url(#dark)" transform="rotate(25 78 94)"/>
+          <ellipse cx="112" cy="94" rx="11" ry="14" fill="url(#dark)" transform="rotate(-25 112 94)"/>
+          <g class="blink"><circle cx="80" cy="93" r="4.2" fill="#fff"/><circle cx="110" cy="93" r="4.2" fill="#fff"/><circle cx="81" cy="94" r="2.4" fill="#111"/><circle cx="109" cy="94" r="2.4" fill="#111"/><circle cx="82" cy="92.6" r=".9" fill="#fff"/><circle cx="110" cy="92.6" r=".9" fill="#fff"/></g>
+          <ellipse cx="95" cy="108" rx="6" ry="4.2" fill="#1b1b1b"/>
+          <path class="mouth" d="M89 115 Q 95 120, 101 115" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round"/><g class="smile"><path d="M85 113 Q 95 128, 105 113 Z" fill="#6b2323"/><path d="M90 120 Q 95 124, 100 120 Q 95 118, 90 120Z" fill="#e8807a"/></g><g class="joy"><path d="M75 95 Q 80 88, 85 95" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M105 95 Q 110 88, 115 95" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+          <ellipse cx="74" cy="112" rx="6" ry="3" fill="#f5b8b0" opacity=".55"/><ellipse cx="116" cy="112" rx="6" ry="3" fill="#f5b8b0" opacity=".55"/>
+        </g>
+        <g class="stick">
+          <rect x="112" y="64" width="8" height="70" rx="3" fill="#8bbf55" transform="rotate(28 116 99)"/>
+          <path d="M131 66 l 4 -1.5 M127 78 l 4 -1.5" stroke="#5f8f37" stroke-width="2" transform="rotate(28 116 99)"/>
+          <path d="M138 58 C 150 48, 164 46, 176 50 C 164 54, 150 58, 138 58Z" fill="#6cae46"/>
+          <path d="M136 62 C 146 64, 156 72, 160 82 C 150 76, 142 70, 136 62Z" fill="#5a9a3a"/>
+        </g>
+        <ellipse cx="122" cy="122" rx="15" ry="11" fill="url(#dark)" transform="rotate(-30 122 122)"/>
+        <ellipse cx="70" cy="128" rx="14" ry="10" fill="url(#dark)" transform="rotate(20 70 128)"/>
+      </g>
+
+      <g class="puff"><circle cx="160" cy="132" r="9" fill="#fff"/><circle cx="172" cy="124" r="7" fill="#fff"/><circle cx="166" cy="144" r="6" fill="#fff"/><path d="M158 112 l3 7 l7 1 l-6 4 l2 7 l-6-4 l-6 4 l2-7 l-6-4 l7-1z" fill="#f7c64b"/></g>
+      <!-- Panda 2: hugging a bamboo stalk and peeking -->
+      <g class="p2 hit" id="pandaB">
+        <g class="roll">
+          <rect x="226" y="20" width="12" height="180" rx="4" fill="#8fc45a"/>
+          <path d="M226 70 h12 M226 125 h12" stroke="#5f8f37" stroke-width="3"/>
+          <path d="M238 40 C 252 30, 268 30, 280 36 C 266 40, 252 44, 238 40Z" fill="#6cae46"/>
+          <ellipse cx="218" cy="160" rx="38" ry="34" fill="url(#fur)"/>
+          <ellipse cx="196" cy="186" rx="15" ry="10" fill="url(#dark)"/><ellipse cx="236" cy="188" rx="15" ry="10" fill="url(#dark)"/>
+          <g class="ear" style="animation-delay:-1.5s"><circle cx="196" cy="94" r="12" fill="url(#dark)"/></g>
+          <g class="ear" style="animation-delay:-4s"><circle cx="242" cy="94" r="12" fill="url(#dark)"/></g>
+          <ellipse cx="219" cy="116" rx="35" ry="30" fill="url(#fur)"/>
+          <ellipse cx="206" cy="114" rx="9" ry="11.5" fill="url(#dark)" transform="rotate(25 206 114)"/>
+          <ellipse cx="232" cy="114" rx="9" ry="11.5" fill="url(#dark)" transform="rotate(-25 232 114)"/>
+          <g class="blink b"><circle cx="207" cy="113" r="3.6" fill="#fff"/><circle cx="231" cy="113" r="3.6" fill="#fff"/><circle cx="208" cy="114" r="2" fill="#111"/><circle cx="230" cy="114" r="2" fill="#111"/><circle cx="209" cy="112.8" r=".8" fill="#fff"/><circle cx="231" cy="112.8" r=".8" fill="#fff"/></g>
+          <ellipse cx="219" cy="125" rx="5" ry="3.6" fill="#1b1b1b"/>
+          <path class="mouth" d="M214 131 Q 219 135, 224 131" stroke="#1b1b1b" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="smile"><path d="M211 129 Q 219 142, 227 129 Z" fill="#6b2323"/><path d="M215 135 Q 219 138, 223 135 Q 219 133, 215 135Z" fill="#e8807a"/></g><g class="joy"><path d="M203 114 Q 207 108, 211 114" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M227 114 Q 231 108, 235 114" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
+          <g class="paw"><ellipse cx="232" cy="142" rx="12" ry="9" fill="url(#dark)" transform="rotate(-40 232 142)"/></g>
+          <g class="paw b"><ellipse cx="236" cy="160" rx="11" ry="8" fill="url(#dark)" transform="rotate(-20 236 160)"/></g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="app">
+
+
+    <header class="top">
+      <span class="brand"><span class="mark"><i aria-hidden="true"></i>RK</span>
+        <span class="owl" id="owl" role="img" aria-label="RK's panda mascot">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><g class="head">
+              <circle cx="24" cy="26" r="15" fill="#151515"/><circle cx="76" cy="26" r="15" fill="#151515"/>
+              <ellipse cx="50" cy="56" rx="40" ry="36" fill="#fff" stroke="#e3e6dc" stroke-width="2"/>
+              <ellipse cx="34" cy="54" rx="10" ry="13" fill="#151515" transform="rotate(25 34 54)"/>
+              <ellipse cx="66" cy="54" rx="10" ry="13" fill="#151515" transform="rotate(-25 66 54)"/>
+              <circle cx="36" cy="53" r="3.6" fill="#fff"/><circle cx="64" cy="53" r="3.6" fill="#fff"/>
+              <circle cx="37" cy="54" r="2" fill="#111"/><circle cx="63" cy="54" r="2" fill="#111"/>
+              <ellipse cx="50" cy="68" rx="6" ry="4.2" fill="#151515"/>
+              <path d="M44 75 Q 50 80, 56 75" stroke="#151515" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <ellipse cx="27" cy="70" rx="6" ry="3" fill="#f5b8b0" opacity=".6"/><ellipse cx="73" cy="70" rx="6" ry="3" fill="#f5b8b0" opacity=".6"/>
+            </g></svg>
+          <span class="owl-say" id="owlSay">Hi! Pick a free hour.</span>
+        </span>
+      </span>
+      <span class="hours" id="hoursText"></span>
+    </header>
+
+    <main class="layout" id="bookingArea">
+      <section class="panel pick" aria-label="Choose a day and hour">
+        <div class="pick-head">
+          <h1>Pick your hour</h1>
+          <div class="week">
+            <button class="arrow" id="prevWeek" type="button" aria-label="Previous week"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <span id="weekLabel"></span>
+            <button class="arrow" id="nextWeek" type="button" aria-label="Next week"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="days" id="days" role="group" aria-label="Weekday"></div>
+        <div class="clock-wrap">
+          <div class="dial">
+            <svg class="clock" id="clock" viewBox="0 0 400 400" role="group" aria-label="Hours"></svg>
+            <div class="center" id="center" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="l-free"></i>Free</span>
+          <span><i class="l-booked"></i>Booked</span>
+          <span><i class="l-on"></i>Your pick</span>
+        </div>
+        <button class="btn go mobile-only" id="nextBtn" type="button" disabled>Next: your details</button>
+      </section>
+
+      <section class="panel details" aria-label="Your details">
+        <button class="back mobile-only" id="backBtn" type="button">‹ Change hour</button>
+        <figure class="ph"><img src="https://images.unsplash.com/photo-1594917668779-f95b4f72059f?fm=jpg&q=72&w=900&auto=format&fit=crop" alt="A giant panda eating bamboo" loading="lazy" decoding="async"><figcaption>Real pandas say hi</figcaption></figure>
+        <h2>Your details</h2>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" placeholder="Your full name" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="phone">Mobile number</label>
+          <input id="phone" type="tel" inputmode="tel" placeholder="Your 10-digit number" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="note">Note <span style="font-weight:400;color:var(--moss)">(optional)</span></label>
+          <textarea id="note" placeholder="Subject, topic, anything to prepare"></textarea>
+        </div>
+        <div class="chosen" id="chosen"></div>
+        <div class="error" id="error" role="alert"></div>
+        <div class="spacer"></div>
+        <button class="btn wa" id="waBookBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg>
+          <span class="label">Book on WhatsApp</span>
+        </button>
+        <button class="btn go" id="bookBtn" type="button"><span class="label">Confirm booking</span></button>
+      </section>
+    </main>
+
+    <div class="ticket-wrap hidden" id="successBox">
+      <div class="ticket">
+        <div class="tph"><img src="https://images.unsplash.com/photo-1559019432-1ab6aa758318?fm=jpg&q=72&w=900&auto=format&fit=crop" alt="Two giant pandas hugging" loading="lazy" decoding="async"></div>
+        <div class="stamp">BOOKED</div>
+        <div class="head"><p id="tDay"></p><h2 id="tTime"></h2></div>
+        <div class="perf"></div>
+        <dl id="tInfo"></dl>
+      </div>
+      <a class="btn wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin-top:16px">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>
+        Send on WhatsApp
+      </a>
+      <button class="btn ghost" id="againBtn" type="button">Book another hour</button>
+    </div>
+  </div>
+
+      <p class="credit">Photos: <a href="https://unsplash.com/@siborey" target="_blank" rel="noopener">Siborey Sean</a>, <a href="https://unsplash.com/@wesleyshen" target="_blank" rel="noopener">Wesley Shen</a>, <a href="https://unsplash.com/@julilona" target="_blank" rel="noopener">Ilona Froehlich</a> on Unsplash</p>
+  <div class="setup hidden" id="setupWarn">Preview mode: bookings stay in this browser only.</div>
+  <script>
+    /* ===== EDIT THESE SETTINGS ===== */
+    const CONFIG = {
+      apiUrl: "DEMO",  // from Google Apps Script → Deploy → Web app URL
+      whatsappNumber: "919850981004",  // YOUR WhatsApp number: 91 + 10 digits, no + or spaces
+      startHour: 7,       // first slot (24h) → 7 = 7:00 AM   (keep same as Code.gs)
+      endHour: 24,        // closing time (24h) → 24 = 12 midnight (keep same as Code.gs)
+      slotMinutes: 60,    // length of each slot                (keep same as Code.gs)
+      breaks: [],         // slots to skip, e.g. ["13:00"] for lunch (keep same as Code.gs)
+      weeksAhead: 4       // how many weeks people can book ahead
+    };
+    /* =============================== */
+
+    const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const connected = true;
+    const demo = !CONFIG.apiUrl.startsWith("https://");
+    const demoStore = {
+      read() { try { return JSON.parse(localStorage.getItem("rk-demo-bookings") || "[]"); } catch (e) { return this.mem || []; } },
+      write(list) { this.mem = list; try { localStorage.setItem("rk-demo-bookings", JSON.stringify(list)); } catch (e) {} }
+    };
+    async function api(method, payload, from, to) {
+      if (!demo) {
+        if (method === "GET") return (await fetch(`${CONFIG.apiUrl}?from=${from}&to=${to}`)).json();
+        return (await fetch(CONFIG.apiUrl, { method: "POST", body: JSON.stringify(payload) })).json();
+      }
+      await new Promise(r => setTimeout(r, 400));
+      const list = demoStore.read();
+      if (method === "GET") return { ok: true, booked: list.filter(k => { const d = k.split(" ")[0]; return d >= from && d <= to; }) };
+      const key = `${payload.date} ${payload.time}`;
+      if (list.includes(key)) return { ok: false, error: "Sorry, this slot was just booked by someone else." };
+      list.push(key); demoStore.write(list); return { ok: true };
+    }
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let weekOffset = 0, selectedDate = null, selectedTime = null;
+    let booked = new Set(), loading = false, loadedWeek = null;
+    let handAngle = null, dialDateKey = null;
+
+    const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2, "0");
+    const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const startOfDay = d => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+    const isPhonePortrait = () => matchMedia("(max-width: 760px) and (orientation: portrait)").matches;
+
+    function fmtTime(h, m) {
+      const ap = (h % 24) >= 12 ? "pm" : "am";
+      const hh = h % 12 === 0 ? 12 : h % 12;
+      return m ? `${hh}:${pad(m)} ${ap}` : `${hh} ${ap}`;
+    }
+    function fmtRange(key) {
+      const [h, m] = key.split(":").map(Number);
+      const e = h * 60 + m + CONFIG.slotMinutes;
+      const end = (Math.floor(e / 60) % 24 === 0 && e % 60 === 0) ? "midnight" : fmtTime(Math.floor(e / 60), e % 60);
+      return `${fmtTime(h, m)} – ${end}`;
+    }
+    const fmtDate = d => `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+
+    function mondayOf(offset) {
+      const today = startOfDay(new Date());
+      const dow = today.getDay();
+      const diff = dow === 0 ? 1 : 1 - dow;
+      const mon = new Date(today);
+      mon.setDate(today.getDate() + diff + offset * 7);
+      return mon;
+    }
+    function slotList() {
+      const list = [];
+      for (let t = CONFIG.startHour * 60; t + CONFIG.slotMinutes <= CONFIG.endHour * 60; t += CONFIG.slotMinutes) {
+        const h = Math.floor(t / 60), m = t % 60, key = `${pad(h)}:${pad(m)}`;
+        if (!CONFIG.breaks.includes(key)) list.push({ h, m, key });
+      }
+      return list;
+    }
+    function freeSlots(date) {
+      const now = new Date(), dk = dateKey(date);
+      return slotList().filter(s => {
+        const dt = new Date(date); dt.setHours(s.h, s.m, 0, 0);
+        return dt > now && !booked.has(`${dk} ${s.key}`);
+      });
+    }
+
+
+    /* ===== Bamboo grove: build stalks, light rays, motes, falling leaves ===== */
+    (() => {
+      let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const W = 1400, H = 1000;
+      function stalks(id, count, minW, maxW, colors, lean, leafy) {
+        let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%">`;
+        for (let i = 0; i < count; i++) {
+          const x = (i + rnd() * .8) * W / count, w = minW + rnd() * (maxW - minW), top = -40 - rnd() * 80;
+          const c = colors[(rnd() * colors.length) | 0], dark = colors[colors.length - 1];
+          const d = (7 + rnd() * 6).toFixed(1), a = (0.6 + rnd() * lean).toFixed(2), dl = (-rnd() * 8).toFixed(1);
+          svg += `<g class="stalk" style="--d:${d}s;--a:${a}deg;--dl:${dl}s">`;
+          svg += `<rect x="${x}" y="${top}" width="${w}" height="${H - top}" rx="${w / 2.5}" fill="${c}"/>`;
+          svg += `<rect x="${x + w * .18}" y="${top}" width="${w * .16}" height="${H - top}" fill="rgba(255,255,220,.25)"/>`;
+          for (let y = top + 60 + rnd() * 80; y < H; y += 110 + rnd() * 70) svg += `<rect x="${x - 1}" y="${y}" width="${w + 2}" height="${Math.max(2, w * .14)}" rx="2" fill="${dark}" opacity=".55"/>`;
+          if (leafy) for (let k = 0; k < 3; k++) {
+            const ly = 80 + rnd() * 420, dir = rnd() > .5 ? 1 : -1, lx = dir > 0 ? x + w : x;
+            svg += `<g class="tuft" style="--d:${(4 + rnd() * 3).toFixed(1)}s;transform-origin:${lx}px ${ly}px">`;
+            for (let j = 0; j < 4; j++) { const L = 40 + rnd() * 50, ang = (dir > 0 ? -20 : 200) + j * 18 * dir + rnd() * 10;
+              const rad = ang * Math.PI / 180, ex = lx + Math.cos(rad) * L, ey = ly + Math.sin(rad) * L + 10;
+              svg += `<path d="M${lx} ${ly} Q ${(lx + ex) / 2 + 6 * dir} ${(ly + ey) / 2 - 8}, ${ex} ${ey} Q ${(lx + ex) / 2 - 4 * dir} ${(ly + ey) / 2 + 6}, ${lx} ${ly}Z" fill="${j % 2 ? "#6db347" : "#5a9e3a"}" opacity=".95"/>`; }
+            svg += `</g>`;
+          }
+          svg += `</g>`;
+        }
+        $(id).innerHTML = svg + `</svg>`;
+      }
+      stalks("farLayer", 22, 10, 18, ["#b9d89c", "#a9cf8a", "#9dc47f", "#86ad69"], .4, false);
+      stalks("midLayer", 13, 18, 28, ["#8fc260", "#7fb653", "#73aa4a", "#4f7f34"], .8, true);
+      const near = $("nearLayer");
+      near.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%">` +
+        [[30, 46], [110, 34], [1300, 50], [1360, 30]].map(([x, w], i) => `<g class="stalk" style="--d:${10 + i}s;--a:1deg;--dl:-${i * 2}s"><rect x="${x}" y="-60" width="${w}" height="${H + 60}" rx="${w / 2.5}" fill="${i % 2 ? "#4f8a34" : "#5c9a3c"}"/><rect x="${x + w * .2}" y="-60" width="${w * .15}" height="${H + 60}" fill="rgba(255,255,220,.22)"/>` +
+          [180, 400, 640, 860].map(y => `<rect x="${x - 2}" y="${y}" width="${w + 4}" height="6" rx="3" fill="#33602a" opacity=".7"/>`).join("") + `</g>`).join("") + `</svg>`;
+      $("rays").innerHTML = [-38, -22, -8, 6, 20, 34].map((r, i) => `<i class="ray" style="transform:translateX(-50%) rotate(${r}deg);animation-delay:${-i * 1.3}s;width:${10 + (i % 3) * 5}vmax"></i>`).join("");
+      $("motes").innerHTML = Array.from({ length: 26 }, () => `<i class="mote" style="left:${20 + rnd() * 60}vw;top:${30 + rnd() * 65}vh;--d:${12 + rnd() * 12}s;--dl:${-rnd() * 20}s;--dx:${(rnd() - .5) * 120}px"></i>`).join("");
+      $("falling").innerHTML = Array.from({ length: 9 }, () => `<span class="fall" style="left:${rnd() * 100}vw;--d:${14 + rnd() * 14}s;--dl:${-rnd() * 28}s;--f:${1.8 + rnd() * 1.6}s"><i></i></span>`).join("");
+    })();
+
+
+    /* ===== Broad-leaf trees with swaying crowns ===== */
+    (() => {
+      let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const tree = (cx, base, h, scale, hue) => {
+        const tw = 26 * scale, top = base - h;
+        let g = `<g class="tree" style="--d:${(10 + rnd() * 5).toFixed(1)}s">`;
+        g += `<path d="M${cx - tw} ${base} C ${cx - tw * .6} ${base - h * .45}, ${cx - tw * .3} ${top + h * .35}, ${cx - tw * .25} ${top + 40} L ${cx + tw * .25} ${top + 40} C ${cx + tw * .35} ${top + h * .35}, ${cx + tw * .7} ${base - h * .45}, ${cx + tw} ${base} Z" fill="url(#bark)"/>`;
+        [[-1, .55], [1, .45], [-1, .32], [1, .28]].forEach(([dir, f]) => { const y = top + h * f; g += `<path d="M${cx} ${y + 30} Q ${cx + dir * 70 * scale} ${y}, ${cx + dir * 140 * scale} ${y - 40 * scale}" stroke="#5a3e26" stroke-width="${9 * scale}" fill="none" stroke-linecap="round"/>`; });
+        const clusters = [];
+        for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()); clusters.push([cx + Math.cos(a) * r * 190 * scale, top + 60 * scale + Math.sin(a) * r * 120 * scale, (46 + rnd() * 40) * scale]); }
+        clusters.sort((p, q) => p[1] - q[1]);
+        const tones = [`hsl(${hue},38%,26%)`, `hsl(${hue},40%,33%)`, `hsl(${hue + 6},45%,40%)`, `hsl(${hue + 10},50%,50%)`];
+        g += `<g class="crown" style="--d:${(5 + rnd() * 3).toFixed(1)}s;--dl:-${(rnd() * 4).toFixed(1)}s">`;
+        clusters.forEach(([x, y, r], i) => {
+          g += `<circle cx="${x}" cy="${y}" r="${r}" fill="${tones[i % 2]}"/>`;
+          g += `<circle class="shimmer" style="--d:${(2.5 + rnd() * 2.5).toFixed(1)}s;--dl:-${(rnd() * 3).toFixed(1)}s" cx="${x - r * .25}" cy="${y - r * .3}" r="${r * .62}" fill="${tones[2]}"/>`;
+          if (i % 3 === 0) g += `<circle class="shimmer" style="--d:${(2 + rnd() * 2).toFixed(1)}s;--dl:-${(rnd() * 3).toFixed(1)}s" cx="${x - r * .4}" cy="${y - r * .45}" r="${r * .3}" fill="${tones[3]}" opacity=".8"/>`;
+        });
+        return g + `</g></g>`;
+      };
+      $("trees").innerHTML = `<svg viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="bark" x1="0" x2="1"><stop offset="0" stop-color="#4a321e"/><stop offset=".45" stop-color="#7a5636"/><stop offset="1" stop-color="#3d2918"/></linearGradient></defs>` +
+        tree(150, 900, 640, 1.05, 100) + tree(1270, 910, 700, 1.15, 96) + tree(720, 860, 520, .75, 104) + `</svg>`;
+      $("birds").innerHTML = [[14, 32, -4, .7], [9, 44, -20, .55], [20, 38, -31, .6]].map(([y, d, dl, sc]) =>
+        `<svg class="bird" viewBox="0 0 34 18" style="--y:${y}vh;--d:${d}s;--dl:${dl}s;--s:${sc}"><path class="l" d="M17 12 C 12 4, 6 3, 1 6 C 7 7, 12 10, 16 13Z" fill="#2e3b28"/><path class="r" d="M17 12 C 22 4, 28 3, 33 6 C 27 7, 22 10, 18 13Z" fill="#2e3b28"/></svg>`).join("");
+    })();
+
+    /* ===== Live grass and wildflowers in the wind (drawn sharp at screen resolution) ===== */
+    (() => {
+      const c = $("grass"), g = c.getContext("2d");
+      let W = 0, H = 0, blades = [], flowers = [], last = 0;
+      const petalsCols = ["#ffffff", "#fff1a8", "#ffd34d", "#ffb0c8", "#f47a5a", "#c9a7ff", "#ffffff"];
+      function setup() {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        const n = Math.min(1400, Math.round(W * 1.1));
+        blades = Array.from({ length: n }, () => { const depth = Math.pow(r(), .7), base = H * (.35 + depth * .68);
+          return { x: r() * W, base, len: (10 + r() * 26) * (.5 + depth * 1.2), w: (1 + r() * 2.2) * (.6 + depth), h: 78 + r() * 34, l: 22 + depth * 22 + r() * 12, p: r() * 6.28, depth }; })
+          .sort((a, b) => a.base - b.base);
+        flowers = Array.from({ length: Math.round(W / 34) }, () => { const depth = .3 + r() * .7;
+          return { x: r() * W, base: H * (.45 + depth * .58), len: (20 + r() * 30) * (.6 + depth), size: (3 + r() * 4) * (.6 + depth), col: petalsCols[(r() * petalsCols.length) | 0], p: r() * 6.28, depth }; })
+          .sort((a, b) => a.base - b.base);
+      }
+      const wind = (x, t) => Math.sin(t * 1.1 + x * .011) * .28 + Math.sin(t * .37 + x * .0035) * .42 + Math.max(0, Math.sin(t * .23 - x * .002)) ** 6 * .8;
+      function draw(now) {
+        requestAnimationFrame(draw);
+        if (document.hidden || now - last < 33) return; last = now;
+        const t = now / 1000; g.clearRect(0, 0, W, H);
+        let fi = 0;
+        for (const b of blades) {
+          while (fi < flowers.length && flowers[fi].base <= b.base) drawFlower(flowers[fi++], t);
+          const bend = (wind(b.x, t) + Math.sin(t * 2 + b.p) * .05) * b.len * .75;
+          const tx = b.x + bend, ty = b.base - b.len * (1 - Math.abs(bend) / (b.len * 3));
+          g.beginPath(); g.moveTo(b.x - b.w / 2, b.base);
+          g.quadraticCurveTo(b.x + bend * .35, b.base - b.len * .55, tx, ty);
+          g.quadraticCurveTo(b.x + bend * .35 + b.w * .3, b.base - b.len * .55, b.x + b.w / 2, b.base);
+          g.fillStyle = `hsl(${b.h},${46 + b.depth * 18}%,${b.l}%)`; g.fill();
+        }
+        while (fi < flowers.length) drawFlower(flowers[fi++], t);
+      }
+      function drawFlower(f, t) {
+        const bend = wind(f.x, t) * f.len * .55 + Math.sin(t * 1.7 + f.p) * 1.5, hx = f.x + bend, hy = f.base - f.len;
+        g.strokeStyle = "#3f7a2c"; g.lineWidth = 1.2 + f.depth; g.beginPath(); g.moveTo(f.x, f.base); g.quadraticCurveTo(f.x + bend * .3, f.base - f.len * .5, hx, hy); g.stroke();
+        g.fillStyle = f.col;
+        for (let k = 0; k < 5; k++) { const a = k * 1.2566 + t * .2 + f.p; g.beginPath(); g.ellipse(hx + Math.cos(a) * f.size * .8, hy + Math.sin(a) * f.size * .8, f.size * .75, f.size * .45, a, 0, 6.283); g.fill(); }
+        g.fillStyle = "#f2b01e"; g.beginPath(); g.arc(hx, hy, f.size * .42, 0, 6.283); g.fill();
+      }
+      setup(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(setup, 150); });
+      requestAnimationFrame(draw);
+    })();
+
+    /* ===== Every tap sparks something small and natural ===== */
+    const fxLayer = document.createElement("div"); fxLayer.className = "fx"; document.body.appendChild(fxLayer);
+    let fxN = 0;
+    function tapFx(x, y) {
+      const kind = fxN++ % 4, box = document.createElement("div");
+      box.style.cssText = `position:absolute;left:${x}px;top:${y}px`;
+      if (kind === 0) box.innerHTML = Array.from({ length: 6 }, (_, i) => { const a = i / 6 * Math.PI * 2 + Math.random(); return `<i class="fx-leaf" style="--x:${Math.cos(a) * 60}px;--y:${Math.sin(a) * 60 - 20}px;--r:${Math.random() * 360}deg"></i>`; }).join("");
+      else if (kind === 1) box.innerHTML = `<i class="fx-ring"></i>`;
+      else if (kind === 2) box.innerHTML = `<svg class="fx-bfly" viewBox="0 0 26 22"><g class="w"><path d="M13 11C9 2 2 1 2 6s5 6 11 5Z" fill="#ffb347"/><path d="M13 11C17 2 24 1 24 6s-5 6-11 5Z" fill="#ffb347"/><path d="M13 11c-4 2-8 7-5 9s5-5 5-9Z" fill="#f08a24"/><path d="M13 11c4 2 8 7 5 9s-5-5-5-9Z" fill="#f08a24"/></g><rect x="12.3" y="6" width="1.4" height="11" rx=".7" fill="#2a2016"/></svg>`;
+      else box.innerHTML = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return `<i class="fx-spark" style="--x:${Math.cos(a) * 42}px;--y:${Math.sin(a) * 42}px"></i>`; }).join("");
+      fxLayer.appendChild(box); setTimeout(() => box.remove(), 2700);
+    }
+    addEventListener("pointerdown", e => { if (e.target.closest("input,textarea")) return; tapFx(e.clientX, e.clientY); });
+
+    /* Pandas take turns: play-fight, laugh, wave */
+    const acts = ["fight", "laugh", "wave", "laugh"]; let actN = 0, actT;
+    function pandaAct(name) {
+      const p = $("pandas"); acts.forEach(a => p.classList.remove(a)); void p.getBoundingClientRect();
+      p.classList.add(name); clearTimeout(actT); actT = setTimeout(() => p.classList.remove(name), 3600);
+    }
+    setInterval(() => { if (!document.hidden) pandaAct(acts[actN++ % acts.length]); }, 7000);
+    setTimeout(() => pandaAct("fight"), 2500);
+    /* Pandas react when tapped */
+    function pandasHappy() { const p = $("pandas"); p.classList.remove("happy"); void p.getBoundingClientRect(); p.classList.add("happy"); }
+    ["pandaA", "pandaB"].forEach(id => $(id).addEventListener("click", e => {
+      pandaAct(acts[actN++ % acts.length]);
+      const h = document.createElement("div"); h.style.cssText = `position:absolute;left:${e.clientX}px;top:${e.clientY - 20}px`;
+      h.innerHTML = `<i class="fx-heart">♥</i>`; fxLayer.appendChild(h); setTimeout(() => h.remove(), 1500);
+      owlTalk(["The pandas say hi!", "Munch munch… pick an hour!", "Bamboo break time!"][Math.floor(Math.random() * 3)]);
+    }));
+
+    /* ===== Data ===== */
+    async function loadBooked(silent) {
+      if (!connected) return;
+      const mon = mondayOf(weekOffset);
+      const fri = new Date(mon); fri.setDate(mon.getDate() + 5);
+      loadedWeek = weekOffset;
+      const ck = "rk-bk-" + dateKey(mon);
+      if (!silent) { try { const c = JSON.parse(localStorage.getItem(ck) || "null"); if (c) { booked = new Set(c); silent = true; renderDays(); renderClock(); update(); } } catch (e) {} }
+      if (!silent) { loading = true; renderDays(); renderClock(); }
+      const before = new Set(booked);
+      try {
+        const data = await api("GET", null, dateKey(mon), dateKey(fri));
+        if (loadedWeek !== weekOffset) return;
+        booked = new Set(data.booked || []);
+        try { localStorage.setItem(ck, JSON.stringify(data.booked || [])); } catch (e) {}
+      } catch (e) {
+        showError("Couldn't load free hours. Check your connection and refresh the page.");
+      }
+      loading = false;
+      let lost = false;
+      if (selectedDate && selectedTime && booked.has(`${dateKey(selectedDate)} ${selectedTime}`)) { selectedTime = null; lost = true; }
+      renderDays(); renderClock(silent ? before : null); update();
+      if (lost) { setStep(1); showError("Someone else just booked that hour. Pick another free hour."); }
+    }
+
+    /* ===== Days ===== */
+    function renderDays() {
+      const mon = mondayOf(weekOffset);
+      const fri = new Date(mon); fri.setDate(mon.getDate() + 5);
+      $("weekLabel").textContent = `${mon.getDate()} ${MONTHS[mon.getMonth()]} – ${fri.getDate()} ${MONTHS[fri.getMonth()]}`;
+      $("prevWeek").disabled = weekOffset === 0 || loading;
+      $("nextWeek").disabled = weekOffset >= CONFIG.weeksAhead - 1 || loading;
+      const today = startOfDay(new Date());
+      const el = $("days"); el.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const d = new Date(mon); d.setDate(mon.getDate() + i);
+        const free = d < today ? 0 : freeSlots(d).length;
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "day";
+        const isToday = d.getTime() === today.getTime();
+        btn.innerHTML = `<small>${isToday ? "Today" : DAY_NAMES[d.getDay()]}</small><b>${d.getDate()}</b><span class="free">${loading ? "…" : free ? free + " free" : "Full"}</span>`;
+        btn.setAttribute("aria-label", `${fmtDate(d)}, ${free} free hours`);
+        btn.disabled = loading || free === 0;
+        const on = selectedDate && d.getTime() === selectedDate.getTime();
+        if (on) btn.classList.add("on");
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.onclick = () => { selectedDate = d; selectedTime = null; renderDays(); renderClock(); update(); };
+        el.appendChild(btn);
+      }
+      if (!selectedDate && !loading) {
+        for (let i = 0; i < 6; i++) {
+          const d = new Date(mon); d.setDate(mon.getDate() + i);
+          if (d >= today && freeSlots(d).length) { selectedDate = d; renderDays(); renderClock(); update(); break; }
+        }
+      }
+    }
+
+    /* ===== Clock ===== */
+    const CX = 200, CY = 200, R_OUT = 158, R_IN = 104, R_LABEL = 182;
+    const polar = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+    function arcPath(a0, a1) {
+      const [x0, y0] = polar(R_OUT, a0), [x1, y1] = polar(R_OUT, a1);
+      const [x2, y2] = polar(R_IN, a1), [x3, y3] = polar(R_IN, a0);
+      const large = a1 - a0 > 180 ? 1 : 0;
+      return `M${x0} ${y0} A${R_OUT} ${R_OUT} 0 ${large} 1 ${x1} ${y1} L${x2} ${y2} A${R_IN} ${R_IN} 0 ${large} 0 ${x3} ${y3}Z`;
+    }
+
+    function renderClock(prevBooked) {
+      const svg = $("clock");
+      const slots = slotList();
+      const n = slots.length || 1, step = 360 / n, gap = Math.min(2.2, step * .12);
+      const dk = selectedDate ? dateKey(selectedDate) : null;
+      const freshDay = dk !== dialDateKey && !loading;
+      if (!loading) dialDateKey = dk;
+      const now = new Date();
+
+      let html = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="rgba(227,87,74,.12)"/><rect width="2.2" height="6" fill="rgba(227,87,74,.8)"/></pattern>
+        <linearGradient id="bfTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".6" stop-color="#f08a24"/><stop offset="1" stop-color="#3a2410"/></linearGradient>
+        <linearGradient id="bfBot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf6b"/><stop offset="1" stop-color="#b0561a"/></linearGradient></defs>`;
+      html += `<circle class="face" cx="${CX}" cy="${CY}" r="${R_OUT + 8}"/>`;
+      slots.forEach((s, i) => {
+        const a0 = i * step + gap / 2, a1 = (i + 1) * step - gap / 2;
+        let cls = "seg", label = fmtRange(s.key), focusable = false;
+        if (loading || !selectedDate) cls += loading ? " loading" : " past";
+        else {
+          const dt = new Date(selectedDate); dt.setHours(s.h, s.m, 0, 0);
+          const isBooked = booked.has(`${dk} ${s.key}`);
+          if (isBooked) { cls += " booked"; label += ", booked"; }
+          else if (dt <= now) { cls += " past"; label += ", passed"; }
+          else { cls += " free"; label += ", free"; focusable = true; }
+          if (selectedTime === s.key) { cls += " on"; label += ", selected"; }
+          if (prevBooked && isBooked && !prevBooked.has(`${dk} ${s.key}`)) cls += " taken";
+          if (freshDay) cls += " enter";
+        }
+        const delay = freshDay ? `style="animation-delay:${i * 28}ms"` : "";
+        html += `<path class="${cls}" d="${arcPath(a0, a1)}" data-key="${s.key}" ${delay} ${focusable ? `tabindex="0" role="button" aria-label="${label}"` : `aria-hidden="true"`}></path>`;
+        const [lx, ly] = polar(R_LABEL, i * step);
+        html += `<text class="hour-label ${selectedTime === s.key ? "on" : ""}" x="${lx}" y="${ly}" aria-hidden="true">${fmtTime(s.h, s.m).replace(" ", "")}</text>`;
+        const [tx0, ty0] = polar(R_OUT + 4, i * step), [tx1, ty1] = polar(R_OUT + 9, i * step);
+        html += `<line class="tick" x1="${tx0}" y1="${ty0}" x2="${tx1}" y2="${ty1}"/>`;
+      });
+      if (selectedDate && dk === dateKey(new Date()) && slots.length) {
+        const mins = now.getHours() * 60 + now.getMinutes(), first = slots[0].h * 60 + slots[0].m;
+        const frac = (mins - first) / (n * CONFIG.slotMinutes);
+        if (frac > 0 && frac < 1) { const [nx, ny] = polar(R_IN - 9, frac * 360); html += `<circle class="now-mark" cx="${nx}" cy="${ny}" r="3.5"><title>Now</title></circle>`; }
+      }
+      const selIdx = slots.findIndex(s => s.key === selectedTime);
+      let target = selIdx >= 0 ? selIdx * step + step / 2 : null;
+      if (target !== null && handAngle !== null) { const d = ((target - handAngle) % 360 + 540) % 360 - 180; target = handAngle + d; }
+      const startA = handAngle ?? target ?? 0;
+      html += `<g class="hand" id="hand" style="transform:rotate(${startA}deg);opacity:${target === null ? 0 : 1}">
+                 <g transform="translate(${CX} ${CY - R_IN + 13}) scale(.8)"><g class="bf">
+                   <ellipse cx="0" cy="9" rx="10" ry="3" fill="rgba(0,0,0,.15)"/>
+                   <g class="w"><path d="M0 0 C -6 -12, -20 -14, -20 -4 C -20 3, -10 4, 0 2 Z" fill="url(#bfTop)"/><path d="M0 2 C -8 4, -16 10, -11 14 C -6 17, -2 10, 0 4 Z" fill="url(#bfBot)"/><circle cx="-13" cy="-6" r="2.2" fill="#fff" opacity=".9"/></g>
+                   <g class="w r"><path d="M0 0 C 6 -12, 20 -14, 20 -4 C 20 3, 10 4, 0 2 Z" fill="url(#bfTop)"/><path d="M0 2 C 8 4, 16 10, 11 14 C 6 17, 2 10, 0 4 Z" fill="url(#bfBot)"/><circle cx="13" cy="-6" r="2.2" fill="#fff" opacity=".9"/></g>
+                   <rect x="-1.3" y="-8" width="2.6" height="16" rx="1.3" fill="#2a2016"/>
+                   <path d="M-0.6 -8 Q -4 -14, -6 -15 M0.6 -8 Q 4 -14, 6 -15" stroke="#2a2016" stroke-width=".8" fill="none"/>
+                 </g></g></g>`;
+      svg.innerHTML = html;
+      if (target !== null) {
+        requestAnimationFrame(() => requestAnimationFrame(() => { const hd = $("hand"); hd.style.transform = `rotate(${target}deg)`; hd.classList.add("arrive"); setTimeout(() => hd.classList.remove("arrive"), 900); }));
+        handAngle = target;
+      }
+      svg.querySelectorAll(".seg.free").forEach(p => {
+        const pick = fromKey => {
+          selectedTime = p.dataset.key; renderClock(new Set(booked)); update(true); owlTalk(`Nice! ${fmtRange(p.dataset.key)}`);
+          const k = selectedTime;
+          if (fromKey) requestAnimationFrame(() => $("clock").querySelector(`[data-key="${k}"]`)?.focus({ preventScroll: true }));
+        };
+        p.addEventListener("click", () => pick(false));
+        p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(true); } });
+      });
+      renderCenter(selIdx >= 0 ? slots[selIdx] : null);
+    }
+
+    function renderCenter(slot) {
+      const c = $("center");
+      let html;
+      if (loading) html = `<div class="big" style="opacity:.5">…</div><div class="sub">Loading hours</div>`;
+      else if (!selectedDate) html = `<div class="big">No free day</div><div class="sub">Try next week</div>`;
+      else if (!slot) html = `<div class="big">${freeSlots(selectedDate).length}</div><div class="sub">free hours on<br>${fmtDate(selectedDate)}</div>`;
+      else html = `<div class="big">${fmtRange(slot.key)}</div><div class="sub">${fmtDate(selectedDate)}</div>`;
+      if (c.innerHTML !== html) { c.innerHTML = html; c.classList.remove("swap"); void c.offsetWidth; c.classList.add("swap"); }
+    }
+
+    /* ===== Summary, steps, errors ===== */
+    function update(flash) {
+      const box = $("chosen");
+      if (selectedDate && selectedTime) {
+        box.innerHTML = `Your hour: <strong>${fmtDate(selectedDate)}</strong>, <mark ${flash ? "" : 'style="animation:none;background-size:100% 100%;color:#0a0a0a"'}>${fmtRange(selectedTime)}</mark>`;
+      } else box.textContent = "Tap a free hour on the clock to choose it.";
+      $("nextBtn").disabled = !(selectedDate && selectedTime);
+      $("nextBtn").textContent = selectedTime ? `Next: your details (${fmtRange(selectedTime)})` : "Tap a free hour first";
+      $("error").textContent = "";
+    }
+    function setStep(n) { document.body.classList.toggle("step2", n === 2); if (n === 2 && !isPhonePortrait()) document.body.classList.remove("step2"); }
+    function showError(msg) { $("error").textContent = msg; }
+    function setBusy(btn, busy, text) {
+      const lab = btn.querySelector(".label");
+      if (busy) { btn.dataset.txt = lab.textContent; lab.innerHTML = `<span class="spin" aria-hidden="true"></span> Booking…`; }
+      else lab.textContent = btn.dataset.txt || text;
+    }
+    const escapeHtml = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    /* ===== Book ===== */
+    async function doBook(viaWhatsApp) {
+      $("error").textContent = "";
+      const name = $("name").value.trim(), phone = $("phone").value.trim(), note = $("note").value.trim();
+      if (!connected) return showError("Booking isn't connected yet.");
+      if (!selectedDate || !selectedTime) return showError("Choose a day and a free hour first.");
+      if (!name) { $("name").focus(); return showError("Enter your name."); }
+      if (!/^[0-9+\s-]{10,15}$/.test(phone)) { $("phone").focus(); return showError("Enter a 10-digit mobile number."); }
+
+      const waWin = viaWhatsApp ? window.open("", "_blank") : null;
+      const bBtn = $("bookBtn"), wBtn = $("waBookBtn");
+      bBtn.disabled = wBtn.disabled = true;
+      setBusy(viaWhatsApp ? wBtn : bBtn, true);
+      try {
+        const data = await api("POST", { date: dateKey(selectedDate), time: selectedTime, name, phone, note });
+        if (data.ok) {
+          const range = fmtRange(selectedTime);
+          let msg = `Hello, I have booked an hour.\n\nName: ${name}\nPhone: ${phone}\nDay: ${fmtDate(selectedDate)} ${selectedDate.getFullYear()}\nTime: ${range}`;
+          if (note) msg += `\nNote: ${note}`;
+          const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+          $("tDay").textContent = `${fmtDate(selectedDate)} ${selectedDate.getFullYear()}`;
+          $("tTime").textContent = range;
+          $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (note ? `<dt>Note</dt><dd>${escapeHtml(note)}</dd>` : "");
+          $("waLink").href = waUrl;
+          $("bookingArea").classList.add("hidden");
+          $("successBox").classList.remove("hidden");
+          owlTalk("Booked! See you in class"); pandasHappy();
+          if (viaWhatsApp) {
+            if (waWin && !waWin.closed) waWin.location.href = waUrl;
+            else setTimeout(() => { location.href = waUrl; }, 1200);
+          }
+        } else {
+          if (waWin) waWin.close();
+          showError(data.error || "Booking didn't go through. Try again.");
+          selectedTime = null; loadBooked();
+        }
+      } catch (err) {
+        if (waWin) waWin.close();
+        showError("No connection to the booking sheet. Check your internet and try again.");
+      }
+      bBtn.disabled = wBtn.disabled = false;
+      setBusy(bBtn, false, "Confirm booking");
+      setBusy(wBtn, false, "Book on WhatsApp");
+    }
+
+
+    /* ===== Owl ===== */
+    const owlLines = ["Hi! Pick a free hour.", "Yellow means it's yours!", "Red stripes are taken.", "See you in class!"];
+    let owlN = 0, owlT;
+    function owlTalk(text) {
+      const o = $("owl"); $("owlSay").textContent = text;
+      o.classList.remove("flap"); void o.offsetWidth; o.classList.add("flap", "talk");
+      clearTimeout(owlT); owlT = setTimeout(() => o.classList.remove("talk", "flap"), 2400);
+    }
+    $("owl").addEventListener("click", () => owlTalk(owlLines[owlN++ % owlLines.length]));
+    /* ===== Wire up ===== */
+    $("waBookBtn").onclick = () => doBook(true);
+    $("bookBtn").onclick = () => doBook(false);
+    $("nextBtn").onclick = () => { setStep(2); setTimeout(() => $("name").focus({ preventScroll: true }), 50); };
+    $("backBtn").onclick = () => setStep(1);
+    $("againBtn").onclick = () => {
+      selectedTime = null; $("note").value = "";
+      $("successBox").classList.add("hidden");
+      $("bookingArea").classList.remove("hidden");
+      setStep(1); loadBooked();
+    };
+    const changeWeek = d => { weekOffset += d; selectedDate = null; selectedTime = null; loadBooked(); renderDays(); renderClock(); update(); };
+    $("prevWeek").onclick = () => { if (weekOffset > 0) changeWeek(-1); };
+    $("nextWeek").onclick = () => { if (weekOffset < CONFIG.weeksAhead - 1) changeWeek(1); };
+    addEventListener("resize", () => { if (!isPhonePortrait()) document.body.classList.remove("step2"); });
+
+    $("hoursText").textContent = `Mon–Sat, ${fmtTime(CONFIG.startHour, 0)} to ${CONFIG.endHour === 24 ? "midnight" : fmtTime(CONFIG.endHour, 0)}`;
+    if (demo) $("setupWarn").classList.remove("hidden");
+
+    renderDays(); renderClock(); update(); loadBooked();
+    setTimeout(() => owlTalk("Hi! Pick a free hour."), 1200);
+    setInterval(() => {
+      if (!loading && !document.hidden && !$("bookingArea").classList.contains("hidden")) loadBooked(true);
+    }, 30000);
+  </script>
+</body>
+</html>

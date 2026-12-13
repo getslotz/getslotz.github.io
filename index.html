@@ -65,6 +65,21 @@
       box-shadow: 0 0 10px 3px rgba(255,240,120,.8); animation: drift 9s ease-in-out infinite alternate, blinkf 2.6s ease-in-out infinite; }
     @keyframes drift { 0% { transform: translate(0,0); } 50% { transform: translate(30px,-26px); } 100% { transform: translate(-22px,-48px); } }
     @keyframes blinkf { 0%,100% { opacity: .15; } 50% { opacity: 1; } }
+    .meteor { position: absolute; top: 0; left: 0; width: 160px; height: 2px; border-radius: 2px; opacity: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(220,240,255,.9) 85%, #fff);
+      filter: drop-shadow(0 0 6px rgba(190,225,255,.9)); transform-origin: 100% 50%; animation: meteor 11s linear infinite; }
+    .meteor.m2 { animation-duration: 17s; animation-delay: -6s; } .meteor.m3 { animation-duration: 23s; animation-delay: -14s; }
+    @keyframes meteor {
+      0%, 88% { opacity: 0; transform: translate(var(--x0), var(--y0)) rotate(24deg) scaleX(.3); }
+      90% { opacity: 1; }
+      96% { opacity: 1; transform: translate(calc(var(--x0) + 46vw), calc(var(--y0) + 20vh)) rotate(24deg) scaleX(1); }
+      100% { opacity: 0; transform: translate(calc(var(--x0) + 52vw), calc(var(--y0) + 23vh)) rotate(24deg) scaleX(.6); }
+    }
+    .mist { position: absolute; left: -20%; width: 140%; height: 26vh; bottom: 6vh; pointer-events: none; opacity: .5;
+      background: radial-gradient(40% 50% at 20% 60%, rgba(200,230,225,.28), transparent 70%), radial-gradient(35% 45% at 60% 50%, rgba(200,230,225,.22), transparent 70%), radial-gradient(30% 40% at 90% 65%, rgba(200,230,225,.25), transparent 70%);
+      animation: mist 40s ease-in-out infinite alternate; filter: blur(6px); }
+    .mist.m2 { bottom: 0; opacity: .38; animation-duration: 55s; animation-direction: alternate-reverse; }
+    @keyframes mist { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
 
     /* ================= App frame: always one screen ================= */
     .app {
@@ -219,10 +234,10 @@
     .chosen { padding: 11px 14px; border-radius: 14px; background: rgba(0,0,0,.22); border: 1px dashed var(--line); font-size: .92rem; color: var(--mute); }
     .chosen strong { color: var(--ink); }
     .chosen mark {
-      background: linear-gradient(var(--sun), var(--sun)) no-repeat 0 0 / 0% 100%; color: var(--ink);
-      padding: 1px 4px; border-radius: 4px; font-weight: 700; animation: highlight .6s .1s var(--ease) forwards;
+      background: linear-gradient(#fff, #fff) no-repeat 0 0 / 0% 100%; color: #fff;
+      padding: 2px 7px; border-radius: 6px; font-weight: 800; animation: highlight .6s .1s var(--ease) forwards;
     }
-    @keyframes highlight { to { background-size: 100% 100%; color: #1d2410; } }
+    @keyframes highlight { to { background-size: 100% 100%; color: #0a0a0a; } }
     .error { color: var(--coral); font-size: .86rem; font-weight: 600; min-height: 1.3em; margin: 6px 0 4px; }
     .spacer { flex: 1 1 auto; min-height: 0; }
 
@@ -356,7 +371,9 @@
         </g>
       </svg>
     </div>
+    <div class="mist"></div><div class="mist m2"></div>
     <div id="fireflies"></div>
+    <i class="meteor" style="--x0:5vw;--y0:4vh"></i><i class="meteor m2" style="--x0:35vw;--y0:2vh"></i><i class="meteor m3" style="--x0:-5vw;--y0:14vh"></i>
   </div>
 
   <div class="app">
@@ -637,7 +654,11 @@
 
       let html = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width="6" height="6" fill="rgba(227,87,74,.12)"/><rect width="2.2" height="6" fill="rgba(227,87,74,.8)"/></pattern>
-        <linearGradient id="hawkWing" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#8a5e36"/><stop offset=".55" stop-color="#5c3b20"/><stop offset="1" stop-color="#24170c"/></linearGradient></defs>`;
+        <linearGradient id="hwSec" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#9a6c42"/><stop offset=".6" stop-color="#6b4526"/><stop offset="1" stop-color="#3a2413"/></linearGradient>
+        <linearGradient id="hwPrim" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#3b2614"/><stop offset="1" stop-color="#140c06"/></linearGradient>
+        <linearGradient id="hwTail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d6038"/><stop offset="1" stop-color="#5e3d21"/></linearGradient>
+        <radialGradient id="hwBody" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#9b6f45"/><stop offset="1" stop-color="#4f321b"/></radialGradient>
+        <radialGradient id="hwHead" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9cdb4"/></radialGradient></defs>`;
       html += `<circle class="face" cx="${CX}" cy="${CY}" r="${R_OUT + 8}"/>`;
       slots.forEach((s, i) => {
         const a0 = i * step + gap / 2, a1 = (i + 1) * step - gap / 2;
@@ -670,30 +691,39 @@
       if (target !== null && handAngle !== null) { const d = ((target - handAngle) % 360 + 540) % 360 - 180; target = handAngle + d; }
       const startA = handAngle ?? target ?? 0;
       html += `<g class="hand" id="hand" style="transform:rotate(${startA}deg);opacity:${target === null ? 0 : 1}">
-                 <g transform="translate(${CX} ${CY - R_IN + 22}) scale(1.2)">
-                   <ellipse class="shadow" cx="0" cy="2" rx="22" ry="6"/>
+                 <g transform="translate(${CX} ${CY - R_IN + 23}) scale(1.15)">
+                   <ellipse class="shadow" cx="0" cy="3" rx="26" ry="7"/>
                    <g class="hawk">
                    <g class="wing">
-                     <path d="M-3 -5 C -10 -11, -21 -12.5, -28 -9.5 C -30 -8.5, -31 -7.5, -31 -6.5 C -27 -4, -22 -1, -18 1.5 C -12 3.5, -7 4, -3 3 Z" fill="url(#hawkWing)"/>
-                     <path d="M-24 -9 L -34 -9.5 L -26 -7.6 L -35 -7 L -26 -6 L -34.5 -4.4 L -25 -4.2 L -32 -1.8 L -23 -2.3 Z" fill="#2a1a0e"/>
-                     <path d="M-6 -2 C -11 -3, -17 -3, -22 -1.5 M-6 0 C -11 -0.5, -16 0, -20 1.2" stroke="#b78a5a" stroke-width=".7" fill="none" opacity=".8"/>
-                     <path d="M-5 -6 C -10 -9, -16 -10, -22 -9" stroke="#3a2412" stroke-width=".6" fill="none"/>
+                     <path d="M-3 -5.5 C -9 -11, -19 -13.5, -27 -11.5 L -31 -10 L -27 -7 C -22 -3, -16 0.5, -10 3 C -7 4, -4.5 4, -3 3.5 Z" fill="url(#hwSec)"/>
+                     <path d="M-26 -11.3 L -37.5 -12.2 L -28.5 -9.8 L -38.5 -9.3 L -28.8 -7.9 L -38 -6 L -28 -5.8 L -36 -3 L -26.5 -3.8 L -32 -0.4 L -23 -1.4 C -24 -5, -25 -8, -26 -11.3 Z" fill="url(#hwPrim)"/>
+                     <path d="M-28.5 -9.8 L -26 -9.3 M-28.8 -7.9 L -26 -7.4 M-28 -5.8 L -25.5 -5.6 M-26.5 -3.8 L -24.5 -3.6" stroke="#120a05" stroke-width=".5"/>
+                     <path d="M-3 -5.5 C -8 -9, -15 -10.5, -21 -9.6 C -16 -7, -10 -5.5, -3 -4.5 Z" fill="#a9805a" opacity=".9"/>
+                     <path d="M-8 -1 L -9 2.5 M-12 -2 L -13.5 1.8 M-16 -3.2 L -18 0.6 M-20 -4.6 L -22 -1" stroke="#3a2513" stroke-width=".55" opacity=".8"/>
+                     <path d="M-5 -6.3 C -11 -9.6, -18 -11.2, -24 -10.6" stroke="#2c1b0d" stroke-width=".7" fill="none"/>
+                     <path d="M-4 -3 C -9 -4.5, -15 -5.5, -20 -5.4" stroke="#c9a07a" stroke-width=".45" fill="none" opacity=".7"/>
                    </g>
                    <g transform="scale(-1 1)"><g class="wing">
-                     <path d="M-3 -5 C -10 -11, -21 -12.5, -28 -9.5 C -30 -8.5, -31 -7.5, -31 -6.5 C -27 -4, -22 -1, -18 1.5 C -12 3.5, -7 4, -3 3 Z" fill="url(#hawkWing)"/>
-                     <path d="M-24 -9 L -34 -9.5 L -26 -7.6 L -35 -7 L -26 -6 L -34.5 -4.4 L -25 -4.2 L -32 -1.8 L -23 -2.3 Z" fill="#2a1a0e"/>
-                     <path d="M-6 -2 C -11 -3, -17 -3, -22 -1.5 M-6 0 C -11 -0.5, -16 0, -20 1.2" stroke="#b78a5a" stroke-width=".7" fill="none" opacity=".8"/>
-                     <path d="M-5 -6 C -10 -9, -16 -10, -22 -9" stroke="#3a2412" stroke-width=".6" fill="none"/>
+                     <path d="M-3 -5.5 C -9 -11, -19 -13.5, -27 -11.5 L -31 -10 L -27 -7 C -22 -3, -16 0.5, -10 3 C -7 4, -4.5 4, -3 3.5 Z" fill="url(#hwSec)"/>
+                     <path d="M-26 -11.3 L -37.5 -12.2 L -28.5 -9.8 L -38.5 -9.3 L -28.8 -7.9 L -38 -6 L -28 -5.8 L -36 -3 L -26.5 -3.8 L -32 -0.4 L -23 -1.4 C -24 -5, -25 -8, -26 -11.3 Z" fill="url(#hwPrim)"/>
+                     <path d="M-28.5 -9.8 L -26 -9.3 M-28.8 -7.9 L -26 -7.4 M-28 -5.8 L -25.5 -5.6 M-26.5 -3.8 L -24.5 -3.6" stroke="#120a05" stroke-width=".5"/>
+                     <path d="M-3 -5.5 C -8 -9, -15 -10.5, -21 -9.6 C -16 -7, -10 -5.5, -3 -4.5 Z" fill="#a9805a" opacity=".9"/>
+                     <path d="M-8 -1 L -9 2.5 M-12 -2 L -13.5 1.8 M-16 -3.2 L -18 0.6 M-20 -4.6 L -22 -1" stroke="#3a2513" stroke-width=".55" opacity=".8"/>
+                     <path d="M-5 -6.3 C -11 -9.6, -18 -11.2, -24 -10.6" stroke="#2c1b0d" stroke-width=".7" fill="none"/>
+                     <path d="M-4 -3 C -9 -4.5, -15 -5.5, -20 -5.4" stroke="#c9a07a" stroke-width=".45" fill="none" opacity=".7"/>
                    </g></g>
-                   <path d="M-4 8 C -7 12, -9 16, -8 18.5 L -4 19.5 L 0 18 L 4 19.5 L 8 18.5 C 9 16, 7 12, 4 8 Z" fill="#7a5230"/>
-                   <path d="M-6.5 17.5 L 6.5 17.5" stroke="#f1ead8" stroke-width="1" opacity=".8"/>
-                   <path d="M-2.5 10 L -4 17 M0 10 L 0 17.5 M2.5 10 L 4 17" stroke="#4a301b" stroke-width=".6"/>
-                   <ellipse cx="0" cy="1" rx="4.8" ry="10.5" fill="#6e4a2b"/>
-                   <path d="M-2.6 -2 Q 0 5, 2.6 -2 Q 2.4 6, 0 9 Q -2.4 6, -2.6 -2 Z" fill="#9a7046"/>
-                   <path d="M-3.6 -7.6 Q 0 -4, 3.6 -7.6 Q 3 -5, 0 -3.6 Q -3 -5, -3.6 -7.6 Z" fill="#d9ccb0"/>
-                   <ellipse cx="0" cy="-9.8" rx="3.4" ry="3.9" fill="#efe6d2"/>
-                   <circle cx="-1.7" cy="-10.6" r=".55" fill="#1a120a"/><circle cx="1.7" cy="-10.6" r=".55" fill="#1a120a"/>
-                   <path d="M-1.4 -13 Q 0 -16.6, 1.4 -13 Z" fill="#f2b632"/>
+                   <path d="M-3.8 8 C -7.5 12, -9.5 16.5, -8.6 19.6 L -4.4 20.6 L 0 19.4 L 4.4 20.6 L 8.6 19.6 C 9.5 16.5, 7.5 12, 3.8 8 Z" fill="url(#hwTail)"/>
+                   <path d="M-6.6 13 L 6.6 13 M-7.6 16 L 7.6 16 M-8.2 18.6 L 8.2 18.6" stroke="#3d2614" stroke-width=".8" opacity=".85"/>
+                   <path d="M-8 19.4 L 8 19.4" stroke="#f3ecdc" stroke-width=".9"/>
+                   <ellipse cx="0" cy="1.5" rx="5" ry="10.8" fill="url(#hwBody)"/>
+                   <path d="M-1.6 -1 L -1.9 2 M1.6 -1 L 1.9 2 M-2.2 3.5 L -2.4 6.4 M2.2 3.5 L 2.4 6.4 M0 1 L 0 4" stroke="#5a3a20" stroke-width=".55" opacity=".7"/>
+                   <path d="M-3.9 -7.4 Q 0 -3.6, 3.9 -7.4 Q 3.2 -4.6, 0 -3.2 Q -3.2 -4.6, -3.9 -7.4 Z" fill="#e7dcc4"/>
+                   <ellipse cx="0" cy="-9.9" rx="3.5" ry="4.1" fill="url(#hwHead)"/>
+                   <path d="M-3.2 -10.4 Q -2 -11.6, -0.9 -10.9 M3.2 -10.4 Q 2 -11.6, 0.9 -10.9" stroke="#5b3d22" stroke-width=".8" fill="none"/>
+                   <circle cx="-1.75" cy="-10.7" r=".62" fill="#1a1006"/><circle cx="1.75" cy="-10.7" r=".62" fill="#1a1006"/>
+                   <circle cx="-1.55" cy="-10.9" r=".2" fill="#fff"/><circle cx="1.95" cy="-10.9" r=".2" fill="#fff"/>
+                   <path d="M-1.5 -13.1 Q 0 -17.2, 1.5 -13.1 Q 0 -12.4, -1.5 -13.1 Z" fill="#f0b52e"/>
+                   <path d="M-0.4 -15.6 Q 0 -17, 0.4 -15.6 Z" fill="#2a2016"/>
                  </g></g></g>`;
       svg.innerHTML = html;
       if (target !== null) {
@@ -726,7 +756,7 @@
     function update(flash) {
       const box = $("chosen");
       if (selectedDate && selectedTime) {
-        box.innerHTML = `Your hour: <strong>${fmtDate(selectedDate)}</strong>, <mark ${flash ? "" : 'style="animation:none;background-size:100% 100%"'}>${fmtRange(selectedTime)}</mark>`;
+        box.innerHTML = `Your hour: <strong>${fmtDate(selectedDate)}</strong>, <mark ${flash ? "" : 'style="animation:none;background-size:100% 100%;color:#0a0a0a"'}>${fmtRange(selectedTime)}</mark>`;
       } else box.textContent = "Tap a free hour on the clock to choose it.";
       $("nextBtn").disabled = !(selectedDate && selectedTime);
       $("nextBtn").textContent = selectedTime ? `Next: your details (${fmtRange(selectedTime)})` : "Tap a free hour first";
@@ -821,20 +851,39 @@
       if (!loading && !document.hidden && !$("bookingArea").classList.contains("hidden")) loadBooked(true);
     }, 30000);
   </script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
   <script type="module">
     /* ===== Live 3D solar system in the sky (three.js) ===== */
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let THREE;
-    try { THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"); } catch (e) { THREE = null; }
+    let THREE, FX = null;
+    try { THREE = await import("three"); } catch (e) { THREE = null; }
+    if (THREE) { try {
+      const [a, b, c, d] = await Promise.all([import("three/addons/postprocessing/EffectComposer.js"), import("three/addons/postprocessing/RenderPass.js"), import("three/addons/postprocessing/UnrealBloomPass.js"), import("three/addons/postprocessing/OutputPass.js")]);
+      FX = { EffectComposer: a.EffectComposer, RenderPass: b.RenderPass, UnrealBloomPass: c.UnrealBloomPass, OutputPass: d.OutputPass };
+    } catch (e) { FX = null; } }
     if (THREE) {
       const canvas = document.getElementById("planets");
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !FX });
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
       camera.position.set(0, 0, 22);
+      if (FX) {
+        const sky = document.createElement("canvas"); sky.width = 4; sky.height = 512;
+        const sg = sky.getContext("2d"), gr = sg.createLinearGradient(0, 0, 0, 512);
+        [[0, "#070c26"], [.32, "#16234f"], [.58, "#25505c"], [.78, "#173f32"], [1, "#0b2219"]].forEach(([o, c]) => gr.addColorStop(o, c));
+        sg.fillStyle = gr; sg.fillRect(0, 0, 4, 512);
+        const st = new THREE.CanvasTexture(sky); st.colorSpace = THREE.SRGBColorSpace; scene.background = st;
+      }
+      let composer = null, bloom = null;
+      if (FX) {
+        composer = new FX.EffectComposer(renderer);
+        composer.addPass(new FX.RenderPass(scene, camera));
+        bloom = new FX.UnrealBloomPass(new THREE.Vector2(256, 256), .8, .5, .72);
+        composer.addPass(bloom); composer.addPass(new FX.OutputPass());
+      }
 
       let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const tex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -942,12 +991,13 @@
         return new THREE.Points(g, new THREE.PointsMaterial({ size, vertexColors: true, transparent: true, opacity: .9, depthWrite: false, sizeAttenuation: true })); };
       const stars1 = starLayer(1400, .14, 160, -40), stars2 = starLayer(300, .28, 160, -35);
       scene.add(stars1, stars2);
-      const milky = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(512, 256, (g, w, h) => { for (let i = 0; i < 2500; i++) { const x = rnd() * w, y = h / 2 + (rnd() - .5) * h * .5 * Math.sin(x / w * Math.PI); g.fillStyle = `rgba(${180 + rnd() * 75},${170 + rnd() * 60},255,${rnd() * .08})`; g.beginPath(); g.arc(x, y, 2 + rnd() * 10, 0, 7); g.fill(); } }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .35 }));
+      const milky = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(512, 256, (g, w, h) => { for (let i = 0; i < 2500; i++) { const x = rnd() * w, y = h / 2 + (rnd() - .5) * h * .5 * Math.sin(x / w * Math.PI); g.fillStyle = `rgba(${180 + rnd() * 75},${170 + rnd() * 60},255,${rnd() * .08})`; g.beginPath(); g.arc(x, y, 2 + rnd() * 10, 0, 7); g.fill(); } }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .1 }));
       milky.scale.set(140, 40, 1); milky.position.set(0, 14, -60); milky.material.rotation = -.35; scene.add(milky);
 
       /* --- Fit the system to any screen --- */
       function layout() {
         const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
+        if (composer) { composer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25)); composer.setSize(w, h); }
         camera.aspect = w / h; camera.updateProjectionMatrix();
         const vh = 2 * Math.tan(THREE.MathUtils.degToRad(25)) * 22, vw = vh * camera.aspect, portrait = h > w;
         const sc = portrait ? vw / 21 : Math.min(1.05, vw / 30);
@@ -973,7 +1023,7 @@
         camera.position.x += (mx * 2 - camera.position.x) * .03;
         camera.position.y += (-my * 1.4 - camera.position.y) * .03;
         camera.lookAt(0, 0, 0);
-        renderer.render(scene, camera);
+        if (composer) composer.render(); else renderer.render(scene, camera);
       }
       renderer.setAnimationLoop(() => { if (!document.hidden) frame(); });
     }

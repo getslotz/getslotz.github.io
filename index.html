@@ -9,7 +9,11 @@
   <meta name="theme-color" content="#cfe3b4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="dns-prefetch" href="https://script.googleusercontent.com">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;700;800;900&display=swap"></noscript>
   <style>
     :root {
       --ink: #1d331b;        /* deep bamboo shadow — main text */
@@ -342,6 +346,12 @@
       .btn.go { margin-top: 6px; }
       .pandas { width: 110px; z-index: 1; }
     }
+    @media (max-width: 760px), (max-height: 520px) {
+      :root { --glass: rgba(252, 253, 245, .95); }
+      .top, .details, .days, .arrow, .dial::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      .dial::before { background: rgba(252, 253, 245, .96); }
+      #farLayer, #motes, .rays { display: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .seg.enter, .ticket, .stamp { animation: none !important; }
     }
@@ -535,6 +545,9 @@
     /* =============================== */
 
     const SITE = "https://rkslots.github.io/";
+    const LITE = matchMedia("(max-width: 760px), (max-height: 520px)").matches || (navigator.hardwareConcurrency || 8) <= 4 || !!(navigator.connection && navigator.connection.saveData);
+    const afterPaint = fn => requestAnimationFrame(() => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 700 }) : fn()), 0));
+    const inflight = {};
     const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
     const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const connected = true;
@@ -545,7 +558,11 @@
     };
     async function api(method, payload, from, to) {
       if (!demo) {
-        if (method === "GET") return (await fetch(`${CONFIG.apiUrl}?from=${from}&to=${to}`)).json();
+        if (method === "GET") {
+          const k = from + to;
+          if (!inflight[k]) inflight[k] = fetch(`${CONFIG.apiUrl}?from=${from}&to=${to}`).then(r => r.json()).finally(() => setTimeout(() => delete inflight[k], 0));
+          return inflight[k];
+        }
         return (await fetch(CONFIG.apiUrl, { method: "POST", body: JSON.stringify(payload) })).json();
       }
       await new Promise(r => setTimeout(r, 400));
@@ -606,7 +623,7 @@
 
 
     /* ===== Bamboo grove: build stalks, light rays, motes, falling leaves ===== */
-    (() => {
+    afterPaint(() => {
       let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const W = 1400, H = 1000;
       function stalks(id, count, minW, maxW, colors, lean, leafy) {
@@ -640,11 +657,11 @@
       $("rays").innerHTML = [-38, -22, -8, 6, 20, 34].map((r, i) => `<i class="ray" style="transform:translateX(-50%) rotate(${r}deg);animation-delay:${-i * 1.3}s;width:${10 + (i % 3) * 5}vmax"></i>`).join("");
       $("motes").innerHTML = Array.from({ length: 26 }, () => `<i class="mote" style="left:${20 + rnd() * 60}vw;top:${30 + rnd() * 65}vh;--d:${12 + rnd() * 12}s;--dl:${-rnd() * 20}s;--dx:${(rnd() - .5) * 120}px"></i>`).join("");
       $("falling").innerHTML = Array.from({ length: 9 }, () => `<span class="fall" style="left:${rnd() * 100}vw;--d:${14 + rnd() * 14}s;--dl:${-rnd() * 28}s;--f:${1.8 + rnd() * 1.6}s"><i></i></span>`).join("");
-    })();
+    });
 
 
     /* ===== Broad-leaf trees with swaying crowns ===== */
-    (() => {
+    afterPaint(() => {
       let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const tree = (cx, base, h, scale, hue) => {
         const tw = 26 * scale, top = base - h;
@@ -667,29 +684,29 @@
         tree(150, 900, 640, 1.05, 100) + tree(1270, 910, 700, 1.15, 96) + tree(720, 860, 520, .75, 104) + `</svg>`;
       $("birds").innerHTML = [[14, 32, -4, .7], [9, 44, -20, .55], [20, 38, -31, .6]].map(([y, d, dl, sc]) =>
         `<svg class="bird" viewBox="0 0 34 18" style="--y:${y}vh;--d:${d}s;--dl:${dl}s;--s:${sc}"><path class="l" d="M17 12 C 12 4, 6 3, 1 6 C 7 7, 12 10, 16 13Z" fill="#2e3b28"/><path class="r" d="M17 12 C 22 4, 28 3, 33 6 C 27 7, 22 10, 18 13Z" fill="#2e3b28"/></svg>`).join("");
-    })();
+    });
 
     /* ===== Live grass and wildflowers in the wind (drawn sharp at screen resolution) ===== */
-    (() => {
+    afterPaint(() => {
       const c = $("grass"), g = c.getContext("2d");
       let W = 0, H = 0, blades = [], flowers = [], last = 0;
       const petalsCols = ["#ffffff", "#fff1a8", "#ffd34d", "#ffb0c8", "#f47a5a", "#c9a7ff", "#ffffff"];
       function setup() {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const dpr = Math.min(devicePixelRatio || 1, LITE ? 1.5 : 2);
         W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
         let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-        const n = Math.min(1400, Math.round(W * 1.1));
+        const n = LITE ? Math.min(420, Math.round(W * .8)) : Math.min(1000, Math.round(W * .9));
         blades = Array.from({ length: n }, () => { const depth = Math.pow(r(), .7), base = H * (.35 + depth * .68);
           return { x: r() * W, base, len: (10 + r() * 26) * (.5 + depth * 1.2), w: (1 + r() * 2.2) * (.6 + depth), h: 78 + r() * 34, l: 22 + depth * 22 + r() * 12, p: r() * 6.28, depth }; })
           .sort((a, b) => a.base - b.base);
-        flowers = Array.from({ length: Math.round(W / 34) }, () => { const depth = .3 + r() * .7;
+        flowers = Array.from({ length: Math.round(W / (LITE ? 48 : 34)) }, () => { const depth = .3 + r() * .7;
           return { x: r() * W, base: H * (.45 + depth * .58), len: (20 + r() * 30) * (.6 + depth), size: (3 + r() * 4) * (.6 + depth), col: petalsCols[(r() * petalsCols.length) | 0], p: r() * 6.28, depth }; })
           .sort((a, b) => a.base - b.base);
       }
       const wind = (x, t) => Math.sin(t * 1.1 + x * .011) * .28 + Math.sin(t * .37 + x * .0035) * .42 + Math.max(0, Math.sin(t * .23 - x * .002)) ** 6 * .8;
       function draw(now) {
         requestAnimationFrame(draw);
-        if (document.hidden || now - last < 33) return; last = now;
+        if (document.hidden || now - last < (LITE ? 50 : 33)) return; last = now;
         const t = now / 1000; g.clearRect(0, 0, W, H);
         let fi = 0;
         for (const b of blades) {
@@ -712,7 +729,7 @@
       }
       setup(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(setup, 150); });
       requestAnimationFrame(draw);
-    })();
+    });
 
     /* ===== Every tap sparks something small and natural ===== */
     const fxLayer = document.createElement("div"); fxLayer.className = "fx"; document.body.appendChild(fxLayer);
@@ -760,6 +777,7 @@
         if (loadedWeek !== weekOffset) return;
         booked = new Set(data.booked || []);
         try { localStorage.setItem(ck, JSON.stringify(data.booked || [])); } catch (e) {}
+        if (weekOffset < CONFIG.weeksAhead - 1) afterPaint(() => prefetchWeek(weekOffset + 1));
       } catch (e) {
         showError("Couldn't load free hours. Check your connection and refresh the page.");
       }
@@ -768,6 +786,11 @@
       if (selectedDate && selectedTime && booked.has(`${dateKey(selectedDate)} ${selectedTime}`)) { selectedTime = null; lost = true; }
       renderDays(); renderClock(silent ? before : null); update();
       if (lost) { setStep(1); showError("Someone else just booked that hour. Pick another free hour."); }
+    }
+
+    async function prefetchWeek(off) {
+      const mon = mondayOf(off), sat = new Date(mon); sat.setDate(mon.getDate() + 5);
+      try { const d = await api("GET", null, dateKey(mon), dateKey(sat)); localStorage.setItem("rk-bk-" + dateKey(mon), JSON.stringify(d.booked || [])); } catch (e) {}
     }
 
     /* ===== Days ===== */

@@ -297,8 +297,7 @@
       .btn.go { margin-top: 6px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-      .bird, .fly { display: none; }
+      .seg.enter, .ticket, .stamp { animation: none !important; }
     }
   </style>
 </head>
@@ -550,7 +549,7 @@
 
 
     /* ===== Fireflies ===== */
-    if (!reduceMotion) {
+    {
       const ff = $("fireflies");
       for (let i = 0; i < 22; i++) {
         const f = document.createElement("i");
@@ -976,7 +975,7 @@
         camera.lookAt(0, 0, 0);
         renderer.render(scene, camera);
       }
-      if (reduce) frame(); else renderer.setAnimationLoop(() => { if (!document.hidden) frame(); });
+      renderer.setAnimationLoop(() => { if (!document.hidden) frame(); });
     }
   </script>
 </body>

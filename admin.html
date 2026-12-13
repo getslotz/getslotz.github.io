@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — RK Slots</title>
+<style>
+:root{--bg:#0c1622;--card:#13212f;--line:#24384a;--ink:#eef4ea;--mute:#9fb2a6;--leaf:#8be36a;--sun:#ffd24a;--coral:#ff7a6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.5rem}h2{font-size:1.05rem;margin:0 0 10px}
+.muted{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+input,select,button{font:inherit;color:inherit}
+input,select{background:#0a131c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+button{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer}
+.go{background:var(--sun);color:#1d2410}.ghost{background:transparent;border:1px solid var(--line)}.red{background:var(--coral);color:#2a0a05}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.week{display:flex;align-items:center;gap:8px}
+.day{margin-top:14px}.day h3{font-size:.95rem;color:var(--leaf);margin-bottom:6px}
+.item{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:#0f1b27}
+.item b{display:block}.item .who{min-width:0;overflow-wrap:anywhere}
+.item.block{border-style:dashed}
+.empty{color:var(--mute);font-size:.9rem;padding:6px 0}
+.msg{margin-top:10px;min-height:1.4em;font-weight:600}.msg.err{color:var(--coral)}.msg.ok{color:var(--leaf)}
+.hidden{display:none!important}
+@media(max-width:560px){.item{grid-template-columns:1fr auto}.item .t{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>RK Slots — Admin</h1><a class="muted" href="./" style="color:var(--mute)">Open booking page</a></div>
+
+  <section class="card" id="login">
+    <h2>Enter admin password</h2>
+    <form class="row" id="loginForm">
+      <input id="key" type="password" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password" required>
+      <button class="go" type="submit">Open admin</button>
+    </form>
+    <p class="msg err" id="loginMsg"></p>
+  </section>
+
+  <div id="panel" class="hidden">
+    <section class="card">
+      <div class="top">
+        <h2>Bookings</h2>
+        <div class="week">
+          <button class="ghost" id="prev" type="button" aria-label="Previous week">‹</button>
+          <span id="weekLabel"></span>
+          <button class="ghost" id="next" type="button" aria-label="Next week">›</button>
+        </div>
+      </div>
+      <p class="muted">Release a booking to free that hour for students again.</p>
+      <div id="list"></div>
+      <p class="msg" id="listMsg"></p>
+    </section>
+
+    <section class="card">
+      <h2>Block an hour</h2>
+      <p class="muted">Blocked hours show as booked, so no student can take them.</p>
+      <div class="row" style="margin-top:10px">
+        <select id="bDay" aria-label="Day"></select>
+        <select id="bTime" aria-label="Time"></select>
+        <button class="go" id="blockBtn" type="button">Block hour</button>
+      </div>
+      <p class="msg" id="blockMsg"></p>
+    </section>
+
+    <p style="margin-top:16px"><button class="ghost" id="logout" type="button">Log out</button></p>
+  </div>
+</div>
+
+<script>
+{
+  const API = "https://script.google.com/macros/s/AKfycbyajthMCLdmWg3nr4tpn10mPUeDGvyVhhrbXJKBf2CblcZ7am5xxJ1oL6cD1_QCsyJQ-g/exec";
+  const START = 7, END = 24, SLOT = 60;
+  const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const dk = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = h => `${h % 12 === 0 ? 12 : h % 12} ${(h % 24) >= 12 ? "pm" : "am"}`;
+  const range = t => { const h = +t.split(":")[0]; return `${fmt(h)} – ${h + 1 === 24 ? "midnight" : fmt(h + 1)}`; };
+  let key = "", week = 0;
+  try { key = sessionStorage.getItem("rk-admin") || ""; } catch (e) {}
+
+  async function call(body) {
+    const r = await fetch(API, { method: "POST", body: JSON.stringify({ key, ...body }) });
+    return r.json();
+  }
+  function monday(off) {
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const d = t.getDay(); t.setDate(t.getDate() + (d === 0 ? 1 : 1 - d) + off * 7); return t;
+  }
+  function weekDays() { const m = monday(week); return Array.from({ length: 6 }, (_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; }); }
+
+  async function load() {
+    const ds = weekDays();
+    $("weekLabel").textContent = `${ds[0].getDate()} ${MON[ds[0].getMonth()]} – ${ds[5].getDate()} ${MON[ds[5].getMonth()]}`;
+    $("prev").disabled = week <= -4; $("list").innerHTML = '<p class="empty">Loading…</p>'; $("listMsg").textContent = "";
+    fillBlock(ds);
+    try {
+      const res = await call({ action: "list", from: dk(ds[0]), to: dk(ds[5]) });
+      if (!res.ok) throw new Error(res.error);
+      $("list").innerHTML = ds.map(d => {
+        const items = res.bookings.filter(b => b.date === dk(d)).sort((a, b) => a.time.localeCompare(b.time));
+        return `<div class="day"><h3>${DAYS[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</h3>` +
+          (items.length ? items.map(b => `<div class="item ${b.name === "Blocked by admin" ? "block" : ""}">
+            <span class="t"><b>${range(b.time)}</b></span>
+            <span class="who"><b>${esc(b.name)}</b><span class="muted">${esc(b.phone)}${b.note ? " · " + esc(b.note) : ""}</span></span>
+            <button class="red" type="button" data-d="${esc(b.date)}" data-t="${esc(b.time)}" data-n="${esc(b.name)}">Release</button></div>`).join("")
+            : '<p class="empty">No bookings</p>') + "</div>";
+      }).join("");
+    } catch (e) { $("list").innerHTML = ""; $("listMsg").className = "msg err"; $("listMsg").textContent = e.message || "Could not load bookings. Check your internet."; }
+  }
+  function fillBlock(ds) {
+    $("bDay").innerHTML = ds.map(d => `<option value="${dk(d)}">${DAYS[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</option>`).join("");
+    let t = ""; for (let h = START; h + 1 <= END; h++) t += `<option value="${pad(h)}:00">${range(pad(h) + ":00")}</option>`;
+    $("bTime").innerHTML = t;
+  }
+
+  $("list").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-d]"); if (!b) return;
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to release"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Release"; } }, 4000); return; }
+    b.disabled = true; b.textContent = "Releasing…";
+    try {
+      const res = await call({ action: "release", date: b.dataset.d, time: b.dataset.t });
+      if (!res.ok) throw new Error(res.error);
+      $("listMsg").className = "msg ok"; await load(); $("listMsg").className = "msg ok"; $("listMsg").textContent = `Released ${b.dataset.n}'s hour. Students can book it now.`;
+    } catch (err) { b.disabled = false; b.textContent = "Release"; $("listMsg").className = "msg err"; $("listMsg").textContent = err.message; }
+  });
+  $("blockBtn").addEventListener("click", async () => {
+    const btn = $("blockBtn"); btn.disabled = true; $("blockMsg").textContent = "";
+    try {
+      const res = await call({ action: "block", date: $("bDay").value, time: $("bTime").value });
+      if (!res.ok) throw new Error(res.error);
+      await load(); $("blockMsg").className = "msg ok"; $("blockMsg").textContent = "Hour blocked.";
+    } catch (err) { $("blockMsg").className = "msg err"; $("blockMsg").textContent = err.message; }
+    btn.disabled = false;
+  });
+  $("prev").onclick = () => { week--; load(); };
+  $("next").onclick = () => { week++; load(); };
+  $("logout").onclick = () => { try { sessionStorage.removeItem("rk-admin"); } catch (e) {} location.reload(); };
+
+  async function enter(k) {
+    key = k; $("loginMsg").textContent = "";
+    try {
+      const res = await call({ action: "check" });
+      if (!res.ok) throw new Error(res.error);
+      try { sessionStorage.setItem("rk-admin", key); } catch (e) {}
+      $("login").classList.add("hidden"); $("panel").classList.remove("hidden"); load();
+    } catch (e) { key = ""; $("loginMsg").textContent = e.message || "Could not connect. Check your internet."; }
+  }
+  $("loginForm").addEventListener("submit", e => { e.preventDefault(); enter($("key").value.trim()); });
+  if (key) enter(key);
+}
+</script>
+</body>
+</html>

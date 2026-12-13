@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Book your hour — RK</title>
-  <meta name="claude:search" content="A one-hour slot booking page for students, Monday to Friday from 7 am to midnight. Students pick a weekday, tap a free hour on a round clock dial, enter name and mobile number, and confirm or book on WhatsApp; booked hours show as red stripes. Twilight jungle scene with slowly turning 3D planets in the sky, swaying leaves, flying birds, fireflies and an owl mascot. Appointment scheduler, tuition class booking.">
-  <meta name="description" content="Book a one-hour slot with RK, Monday to Friday, 7 am to midnight.">
+  <meta name="claude:search" content="A one-hour slot booking page for students, Monday to Saturday from 7 am to midnight. Students pick a weekday, tap a free hour on a round clock dial, enter name and mobile number, and confirm or book on WhatsApp; booked hours show as red stripes. Twilight jungle scene with slowly turning 3D planets in the sky, swaying leaves, flying birds, fireflies and an owl mascot. Appointment scheduler, tuition class booking.">
+  <meta name="description" content="Book a one-hour slot with RK, Monday to Saturday, 7 am to midnight.">
   <meta name="theme-color" content="#101a3a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,7 +101,7 @@
     }
     /* ---------- Owl mascot (original) ---------- */
     .brand { display: inline-flex; align-items: center; gap: 4px; }
-    .owl { position: relative; width: 54px; height: 54px; margin: -16px 0 -4px; cursor: pointer; flex: none; }
+    .owl { position: relative; width: 36px; height: 36px; margin: -8px 0 -2px; cursor: pointer; flex: none; }
     .owl svg { width: 100%; height: 100%; overflow: visible; display: block; }
     .owl .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50px 92px; }
     @keyframes bob { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-2px) rotate(-3deg); } 70% { transform: translateY(-1px) rotate(3deg); } }
@@ -149,7 +149,7 @@
     .arrow:active:not(:disabled) { transform: scale(.88); }
     .arrow:disabled { opacity: .3; cursor: default; }
 
-    .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 5px; flex: none; }
+    .days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 5px; flex: none; }
     .day {
       border: 0; background: transparent; border-radius: 12px; padding: clamp(5px, 1vmin, 9px) 2px; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; line-height: 1.15; transition: background .25s;
@@ -543,7 +543,7 @@
     function mondayOf(offset) {
       const today = startOfDay(new Date());
       const dow = today.getDay();
-      const diff = dow === 0 ? 1 : dow === 6 ? 2 : 1 - dow;
+      const diff = dow === 0 ? 1 : 1 - dow;
       const mon = new Date(today);
       mon.setDate(today.getDate() + diff + offset * 7);
       return mon;
@@ -583,7 +583,7 @@
     async function loadBooked(silent) {
       if (!connected) return;
       const mon = mondayOf(weekOffset);
-      const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+      const fri = new Date(mon); fri.setDate(mon.getDate() + 5);
       loadedWeek = weekOffset;
       if (!silent) { loading = true; renderDays(); renderClock(); }
       const before = new Set(booked);
@@ -604,13 +604,13 @@
     /* ===== Days ===== */
     function renderDays() {
       const mon = mondayOf(weekOffset);
-      const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+      const fri = new Date(mon); fri.setDate(mon.getDate() + 5);
       $("weekLabel").textContent = `${mon.getDate()} ${MONTHS[mon.getMonth()]} – ${fri.getDate()} ${MONTHS[fri.getMonth()]}`;
       $("prevWeek").disabled = weekOffset === 0 || loading;
       $("nextWeek").disabled = weekOffset >= CONFIG.weeksAhead - 1 || loading;
       const today = startOfDay(new Date());
       const el = $("days"); el.innerHTML = "";
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         const d = new Date(mon); d.setDate(mon.getDate() + i);
         const free = d < today ? 0 : freeSlots(d).length;
         const btn = document.createElement("button");
@@ -626,7 +626,7 @@
         el.appendChild(btn);
       }
       if (!selectedDate && !loading) {
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 6; i++) {
           const d = new Date(mon); d.setDate(mon.getDate() + i);
           if (d >= today && freeSlots(d).length) { selectedDate = d; renderDays(); renderClock(); update(); break; }
         }
@@ -842,7 +842,7 @@
     $("nextWeek").onclick = () => { if (weekOffset < CONFIG.weeksAhead - 1) changeWeek(1); };
     addEventListener("resize", () => { if (!isPhonePortrait()) document.body.classList.remove("step2"); });
 
-    $("hoursText").textContent = `Mon–Fri, ${fmtTime(CONFIG.startHour, 0)} to ${CONFIG.endHour === 24 ? "midnight" : fmtTime(CONFIG.endHour, 0)}`;
+    $("hoursText").textContent = `Mon–Sat, ${fmtTime(CONFIG.startHour, 0)} to ${CONFIG.endHour === 24 ? "midnight" : fmtTime(CONFIG.endHour, 0)}`;
     if (demo) $("setupWarn").classList.remove("hidden");
 
     renderDays(); renderClock(); update(); loadBooked();

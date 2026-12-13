@@ -29,6 +29,11 @@ button:disabled{opacity:.5;cursor:wait}
 .empty{color:var(--mute);font-size:.9rem;padding:6px 0}
 .msg{margin-top:10px;min-height:1.4em;font-weight:600}.msg.err{color:var(--coral)}.msg.ok{color:var(--leaf)}
 .hidden{display:none!important}
+.tag{font-size:.75rem;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px}
+.tag.Approved{background:#1f4a22;color:var(--leaf)}.tag.Pending{background:#4a3d12;color:var(--sun)}.tag.Removed{background:#4a1d18;color:var(--coral)}
+.sitem{grid-template-columns:minmax(0,1fr) auto}.tag{white-space:nowrap;display:inline-block}
+@media(max-width:560px){.sitem{grid-template-columns:1fr}}
+.sgroup h3{font-size:.9rem;color:var(--mute);margin:12px 0 6px}
 @media(max-width:560px){.item{grid-template-columns:1fr auto}.item .t{grid-column:1/-1}}
 </style>
 </head>
@@ -46,6 +51,24 @@ button:disabled{opacity:.5;cursor:wait}
   </section>
 
   <div id="panel" class="hidden">
+    <section class="card hidden" id="quick" style="border-color:var(--sun)">
+      <h2 id="quickTitle"></h2>
+      <p class="muted" id="quickText"></p>
+      <div class="row" style="margin-top:10px"><button class="go" id="quickYes" type="button"></button><button class="ghost" id="quickNo" type="button">Not now</button></div>
+      <p class="msg" id="quickMsg"></p>
+    </section>
+
+    <section class="card">
+      <h2>Students</h2>
+      <p class="muted">A new student needs your OK once. After that they can book any time. Remove someone to stop them booking.</p>
+      <div class="row" style="margin-top:10px">
+        <input id="sName" placeholder="Name" aria-label="Student name">
+        <input id="sPhone" type="tel" inputmode="tel" placeholder="10-digit number" aria-label="Student mobile number">
+        <button class="go" id="addBtn" type="button">Give access</button>
+      </div>
+      <div id="students" style="margin-top:12px"></div>
+      <p class="msg" id="stuMsg"></p>
+    </section>
     <section class="card">
       <div class="top">
         <h2>Bookings</h2>
@@ -87,7 +110,7 @@ button:disabled{opacity:.5;cursor:wait}
   const fmt = h => `${h % 12 === 0 ? 12 : h % 12} ${(h % 24) >= 12 ? "pm" : "am"}`;
   const range = t => { const h = +t.split(":")[0]; return `${fmt(h)} – ${h + 1 === 24 ? "midnight" : fmt(h + 1)}`; };
   let key = "", week = 0;
-  try { key = sessionStorage.getItem("rk-admin") || ""; } catch (e) {}
+  try { key = localStorage.getItem("rk-admin") || ""; } catch (e) {}
 
   async function call(body) {
     const r = await fetch(API, { method: "POST", body: JSON.stringify({ key, ...body }) });
@@ -145,15 +168,78 @@ button:disabled{opacity:.5;cursor:wait}
   });
   $("prev").onclick = () => { week--; load(); };
   $("next").onclick = () => { week++; load(); };
-  $("logout").onclick = () => { try { sessionStorage.removeItem("rk-admin"); } catch (e) {} location.reload(); };
+  $("logout").onclick = () => { try { localStorage.removeItem("rk-admin"); } catch (e) {} location.reload(); };
+
+  /* ===== Students ===== */
+  async function loadStudents() {
+    try {
+      const res = await call({ action: "students" });
+      if (!res.ok) throw new Error(res.error);
+      const order = ["Pending", "Approved", "Removed"], label = { Pending: "Waiting for your OK", Approved: "Can book", Removed: "Removed" };
+      $("students").innerHTML = order.map(st => {
+        const list = res.students.filter(x => x.status === st);
+        if (!list.length) return "";
+        return `<div class="sgroup"><h3>${label[st]} (${list.length})</h3>` + list.map(x => `<div class="item sitem">
+          <span class="who"><b>${esc(x.name || "No name")}<span class="tag ${esc(x.status)}">${esc(x.status)}</span></b><span class="muted">${esc(x.phone)}</span></span>
+          <span class="row">${x.status !== "Approved" ? `<button class="go" data-a="approve" data-p="${esc(x.phone)}" data-n="${esc(x.name)}">Give access</button>` : ""}${x.status !== "Removed" ? `<button class="red" data-a="remove" data-p="${esc(x.phone)}" data-n="${esc(x.name)}">Remove</button>` : ""}</span></div>`).join("") + "</div>";
+      }).join("") || '<p class="empty">No students yet.</p>';
+    } catch (e) { $("stuMsg").className = "msg err"; $("stuMsg").textContent = e.message || "Could not load students."; }
+  }
+  async function setAccess(action, phone, name, msgEl) {
+    const res = await call({ action, phone, name });
+    if (!res.ok) throw new Error(res.error);
+    msgEl.className = "msg ok";
+    msgEl.textContent = action === "approve" ? `${res.name || res.phone} can book now.` : `${res.name || res.phone} can no longer book.`;
+    loadStudents();
+  }
+  $("students").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    if (b.dataset.a === "remove" && b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to remove"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Remove"; } }, 4000); return; }
+    b.disabled = true;
+    try { await setAccess(b.dataset.a, b.dataset.p, b.dataset.n, $("stuMsg")); } catch (err) { b.disabled = false; $("stuMsg").className = "msg err"; $("stuMsg").textContent = err.message; }
+  });
+  $("addBtn").addEventListener("click", async () => {
+    const b = $("addBtn"); b.disabled = true;
+    try { await setAccess("approve", $("sPhone").value, $("sName").value.trim(), $("stuMsg")); $("sPhone").value = ""; $("sName").value = ""; }
+    catch (err) { $("stuMsg").className = "msg err"; $("stuMsg").textContent = err.message; }
+    b.disabled = false;
+  });
+
+  /* ===== One-tap actions from a WhatsApp link: #approve=PHONE or #release=DATE_TIME ===== */
+  async function quick() {
+    const m = location.hash.match(/^#(approve|release)=(.+)$/); if (!m) return;
+    const [, act, val] = m, box = $("quick");
+    box.classList.remove("hidden");
+    if (act === "approve") {
+      const phone = decodeURIComponent(val);
+      $("quickTitle").textContent = "Give booking access?";
+      $("quickText").textContent = `Mobile number ${phone}. After this, they can book any free hour.`;
+      $("quickYes").textContent = "Give access";
+      $("quickYes").onclick = async () => { $("quickYes").disabled = true; try { await setAccess("approve", phone, "", $("quickMsg")); $("quickYes").classList.add("hidden"); $("quickNo").textContent = "Done"; } catch (e) { $("quickYes").disabled = false; $("quickMsg").className = "msg err"; $("quickMsg").textContent = e.message; } };
+    } else {
+      const [date, time] = decodeURIComponent(val).split("_");
+      const [y, mo, d] = date.split("-").map(Number), dt = new Date(y, mo - 1, d);
+      $("quickTitle").textContent = "Release this hour?";
+      $("quickText").textContent = `${DAYS[dt.getDay()]}, ${d} ${MON[mo - 1]} · ${range(time)}. Students will be able to book it again.`;
+      $("quickYes").textContent = "Release hour"; $("quickYes").className = "red";
+      $("quickYes").onclick = async () => {
+        $("quickYes").disabled = true;
+        try { const res = await call({ action: "release", date, time }); if (!res.ok) throw new Error(res.error);
+          $("quickMsg").className = "msg ok"; $("quickMsg").textContent = "Released. Students can book this hour now."; $("quickYes").classList.add("hidden"); $("quickNo").textContent = "Done"; load(); }
+        catch (e) { $("quickYes").disabled = false; $("quickMsg").className = "msg err"; $("quickMsg").textContent = e.message; }
+      };
+    }
+    $("quickNo").onclick = () => { box.classList.add("hidden"); history.replaceState(null, "", location.pathname); };
+  }
+  addEventListener("hashchange", () => { if (key) quick(); });
 
   async function enter(k) {
     key = k; $("loginMsg").textContent = "";
     try {
       const res = await call({ action: "check" });
       if (!res.ok) throw new Error(res.error);
-      try { sessionStorage.setItem("rk-admin", key); } catch (e) {}
-      $("login").classList.add("hidden"); $("panel").classList.remove("hidden"); load();
+      try { localStorage.setItem("rk-admin", key); } catch (e) {}
+      $("login").classList.add("hidden"); $("panel").classList.remove("hidden"); load(); loadStudents(); quick();
     } catch (e) { key = ""; $("loginMsg").textContent = e.message || "Could not connect. Check your internet."; }
   }
   $("loginForm").addEventListener("submit", e => { e.preventDefault(); enter($("key").value.trim()); });

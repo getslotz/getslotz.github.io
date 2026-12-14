@@ -189,8 +189,11 @@ button:disabled{opacity:.5;cursor:wait}
     const res = await call({ action, phone, name });
     if (!res.ok) throw new Error(res.error);
     msgEl.className = "msg ok";
-    msgEl.textContent = action === "approve" ? `${res.name || res.phone} can book now.` : `${res.name || res.phone} can no longer book.`;
-    loadStudents();
+    const who = res.name || res.phone;
+    msgEl.textContent = action === "approve"
+      ? (res.booked ? `${who} can book now, and their hour is booked: ${DAYS[new Date(res.booked.date + "T00:00").getDay()]}, ${+res.booked.date.slice(8)} ${MON[+res.booked.date.slice(5, 7) - 1]} · ${range(res.booked.time)}.` : `${who} can book now.`)
+      : `${who} can no longer book. Any hour they were holding is free again.`;
+    loadStudents(); if (typeof load === "function") load();
   }
   $("students").addEventListener("click", async e => {
     const b = e.target.closest("button[data-a]"); if (!b) return;
@@ -213,7 +216,7 @@ button:disabled{opacity:.5;cursor:wait}
     if (act === "approve") {
       const phone = decodeURIComponent(val);
       $("quickTitle").textContent = "Give booking access?";
-      $("quickText").textContent = `Mobile number ${phone}. After this, they can book any free hour.`;
+      $("quickText").textContent = `Mobile number ${phone}. Their chosen hour gets booked, and after this they can book any free hour.`;
       $("quickYes").textContent = "Give access";
       $("quickYes").onclick = async () => { $("quickYes").disabled = true; try { await setAccess("approve", phone, "", $("quickMsg")); $("quickYes").classList.add("hidden"); $("quickNo").textContent = "Done"; } catch (e) { $("quickYes").disabled = false; $("quickMsg").className = "msg err"; $("quickMsg").textContent = e.message; } };
     } else {

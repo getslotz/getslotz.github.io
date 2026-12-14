@@ -39,7 +39,8 @@
     :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 8px; }
 
     /* ================= Scene: sunlit bamboo grove ================= */
-    .scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; filter: saturate(.85) brightness(.86); }
+    .scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .scene::after { content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none; background: rgba(28, 40, 20, .16); }
     .scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 40% 55%, rgba(20,40,15,.05), rgba(20,40,15,.22)); }
     .sunglow { position: absolute; left: 50%; top: -30vh; width: 120vmax; height: 90vh; transform: translateX(-50%);
       background: radial-gradient(closest-side, rgba(255,250,215,.7), rgba(255,246,200,.3) 45%, transparent 75%); animation: breath 9s ease-in-out infinite alternate; }
@@ -310,6 +311,9 @@
       width: 100%; background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 14px;
       padding: clamp(9px, 1.5vmin, 12px) 14px; font-size: 1rem; transition: border-color .2s, box-shadow .2s;
     }
+    .field.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field select { width: 100%; background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 14px; padding: clamp(9px, 1.5vmin, 12px) 10px; font-size: 1rem; color: var(--ink); }
+    .field select:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(79,154,55,.18); }
     .field textarea { height: clamp(44px, 8vmin, 72px); resize: none; }
     .field input::placeholder, .field textarea::placeholder { color: #93a68a; }
     .field input:focus, .field textarea:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(79,154,55,.18); }
@@ -349,6 +353,7 @@
     .remind-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn.rem { flex: 1 1 180px; background: #000; color: #ffd23f; padding: 10px 12px; font-size: .9rem; }
     .btn.rem.alt { background: #fff; color: #000; box-shadow: inset 0 0 0 2px #000; }
+    .btn.wa2 { background: #fff; color: #075e33; border: 2px solid #25d366; font-size: .92rem; }
     .btn.ghost { background: rgba(255,255,255,.8); border: 1px solid var(--line); color: var(--ink); margin-top: 10px; }
     .spin { width: 17px; height: 17px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -418,6 +423,12 @@
       .dial::before { background: rgba(252, 253, 245, .96); }
       #farLayer, #motes, .rays { display: none; }
     }
+    /* Speed: blur behind panels is the costliest effect on slow laptops, so it is off everywhere */
+    .top, .details, .days, .arrow, .dial::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    :root { --glass: rgba(252, 253, 245, .94); }
+    /* Speed: on slow devices (detected automatically) the background gets calmer */
+    body.lite .shimmer, body.lite .crown, body.lite #farLayer .stalk, body.lite .tuft, body.lite .ray, body.lite .mote { animation: none !important; }
+    body.lite #motes, body.lite .rays, body.lite #farLayer, body.lite #birds { display: none; }
     @media (prefers-reduced-motion: reduce) {
       .seg.enter, .ticket, .stamp { animation: none !important; }
     }
@@ -596,6 +607,12 @@
           <label for="phone">Mobile number</label>
           <input id="phone" type="tel" inputmode="tel" placeholder="Your 10-digit number" autocomplete="tel">
         </div>
+        <div class="field two">
+          <div><label for="mode">Work mode</label>
+            <select id="mode"><option value="">Choose</option><option>Work from office</option><option>Remote</option><option>Hybrid</option></select></div>
+          <div><label for="loc">Location</label>
+            <input id="loc" type="text" placeholder="City, e.g. Pune" autocomplete="address-level2"></div>
+        </div>
         <div class="field">
           <label for="note">Note <span style="font-weight:400;color:var(--moss)">(optional)</span></label>
           <textarea id="note" placeholder="Subject, topic, anything to prepare"></textarea>
@@ -604,7 +621,7 @@
         <div class="error" id="error" role="alert"></div>
         <div class="access hidden" id="accessBox">
           <p id="accessText"><b>First time booking?</b> Every student needs a one-time OK. Send the request on WhatsApp.</p>
-          <a class="btn wa" id="accessLink" href="#" target="_blank" rel="noopener">Send request on WhatsApp</a>
+          <a class="btn wa" id="accessLink" href="#" target="_blank" rel="noopener">Ask for permission on WhatsApp</a>
         </div>
         <div class="spacer"></div>
         <button class="btn wa" id="waBookBtn" type="button">
@@ -624,8 +641,9 @@
       </div>
       <a class="btn wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin-top:16px">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>
-        Send on WhatsApp
+        Step 1 · Send booking on WhatsApp
       </a>
+      <a class="btn wa2 hidden" id="waLink2" href="#" target="_blank" rel="noopener" style="margin-top:8px">Step 2 · Send release link (admin only)</a>
       <div class="remind">
         <p>Get an alarm 30 minutes before your interview:</p>
         <div class="remind-row">
@@ -651,7 +669,15 @@
     /* =============================== */
 
     const SITE = "https://getslotz.github.io/";
-    const LITE = matchMedia("(max-width: 760px), (max-height: 520px)").matches || (navigator.hardwareConcurrency || 8) <= 4 || !!(navigator.connection && navigator.connection.saveData);
+    const maskPhone = () => "##########";   // the number is never written in WhatsApp messages
+    let LITE = matchMedia("(max-width: 760px), (max-height: 520px)").matches || (navigator.hardwareConcurrency || 8) <= 4 || !!(navigator.connection && navigator.connection.saveData);
+    if (LITE) document.body.classList.add("lite");
+    // Watch the first ~2 seconds of frames; if this device struggles, switch to the light mode automatically
+    (() => { let n = 0, slow = 0, t0 = performance.now(), prev = t0;
+      function probe(now) { const d = now - prev; prev = now; if (n++ > 5 && d > 26) slow++;
+        if (now - t0 < 2200) requestAnimationFrame(probe);
+        else if (!LITE && slow > n * .3) { LITE = true; document.body.classList.add("lite"); dispatchEvent(new Event("rk-lite")); } }
+      requestAnimationFrame(probe); })();
     const afterPaint = fn => requestAnimationFrame(() => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 700 }) : fn()), 0));
     const inflight = {};
     const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -698,7 +724,7 @@
     function fmtRange(key) {
       const [h, m] = key.split(":").map(Number);
       const e = h * 60 + m + CONFIG.slotMinutes;
-      const end = (Math.floor(e / 60) % 24 === 0 && e % 60 === 0) ? "midnight" : fmtTime(Math.floor(e / 60), e % 60);
+      const end = fmtTime(Math.floor(e / 60) % 24, e % 60);
       return `${fmtTime(h, m)} – ${end}`;
     }
     const fmtDate = d => `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
@@ -722,7 +748,7 @@
     function slotText(s) {   // "4–5 pm", "11am–12pm"
       const e = s.h * 60 + s.m + CONFIG.slotMinutes, eh = Math.floor(e / 60) % 24;
       const ap = h => (h % 24) >= 12 ? "pm" : "am", h12 = h => (h % 12) || 12;
-      return ap(s.h) === ap(eh) ? `${h12(s.h)} – ${h12(eh)} ${ap(eh)}` : `${h12(s.h)} ${ap(s.h)} – ${h12(eh)} ${ap(eh)}`;
+      return `${h12(s.h)} ${ap(s.h)} – ${h12(eh)} ${ap(eh)}`;   // am/pm on both times, always
     }
     function freeSlots(date) {
       const now = new Date(), dk = dateKey(date);
@@ -817,7 +843,7 @@
       const wind = (x, t) => Math.sin(t * 1.1 + x * .011) * .28 + Math.sin(t * .37 + x * .0035) * .42 + Math.max(0, Math.sin(t * .23 - x * .002)) ** 6 * .8;
       function draw(now) {
         requestAnimationFrame(draw);
-        if (document.hidden || now - last < (LITE ? 50 : 33)) return; last = now;
+        if (document.hidden || now - last < (LITE ? 55 : 40)) return; last = now;
         const t = now / 1000; g.clearRect(0, 0, W, H);
         let fi = 0;
         for (const b of blades) {
@@ -839,6 +865,7 @@
         g.fillStyle = "#f2b01e"; g.beginPath(); g.arc(hx, hy, f.size * .42, 0, 6.283); g.fill();
       }
       setup(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(setup, 150); });
+      addEventListener("rk-lite", setup);
       requestAnimationFrame(draw);
     });
 
@@ -1133,7 +1160,7 @@
       const box = $("chosen");
       if (selectedDate && selectedTime) {
         box.innerHTML = `Your hour: <strong>${fmtDate(selectedDate)}</strong>, <mark ${flash ? "" : 'style="animation:none;background-size:100% 100%;color:#ffd23f"'}>${fmtRange(selectedTime)}</mark>`;
-      } else box.textContent = "Tap a free hour on the clock to choose it.";
+      } else box.textContent = "Tap a free hour to choose it.";
       box.classList.toggle("set", !!(selectedDate && selectedTime));
       $("nextBtn").disabled = !(selectedDate && selectedTime);
       $("nextBtn").classList.toggle("ready", !!selectedTime);
@@ -1171,6 +1198,7 @@
     async function doBook(viaWhatsApp) {
       $("error").textContent = "";
       const name = $("name").value.trim(), phone = $("phone").value.trim(), note = $("note").value.trim();
+      const mode = $("mode").value.trim(), loc = $("loc").value.trim();
       if (!connected) return showError("Booking isn't connected yet.");
       if (!selectedDate || !selectedTime) return showError("Choose a day and a free hour first.");
       if (!name) { $("name").focus(); return showError("Enter your name."); }
@@ -1181,19 +1209,23 @@
       bBtn.disabled = wBtn.disabled = true;
       setBusy(viaWhatsApp ? wBtn : bBtn, true);
       try {
-        const data = await api("POST", { date: dateKey(selectedDate), time: selectedTime, name, phone, note });
+        const data = await api("POST", { date: dateKey(selectedDate), time: selectedTime, name, phone, note, mode, location: loc });
         if (data.ok) {
           $("accessBox").classList.add("hidden");
-          try { localStorage.setItem("rk-me", JSON.stringify({ name, phone })); } catch (e) {}
+          try { localStorage.setItem("rk-me", JSON.stringify({ name, phone, mode, loc })); } catch (e) {}
           const range = fmtRange(selectedTime);
-          let msg = `Hello, I have booked an hour.\n\nName: ${name}\nPhone: ${phone}\nDay: ${fmtDate(selectedDate)} ${selectedDate.getFullYear()}\nTime: ${range}`;
-          if (note) msg += `\nNote: ${note}`;
-          msg += `\n\nTo release this hour (teacher only): ${SITE}admin.html#release=${dateKey(selectedDate)}_${selectedTime}`;
+          let msg = `👋 Hello, I have booked an hour.\n\n👤 Name: ${name}\n📅 Day: ${fmtDate(selectedDate)} ${selectedDate.getFullYear()}\n⏰ Time: ${range}`;
+          if (mode) msg += `\n💼 Work mode: ${mode}`;
+          if (loc) msg += `\n📍 Location: ${loc}`;
+          if (note) msg += `\n📝 Note: ${note}`;
+          const relMsg = `🔓 To release this hour (admin only): ${SITE}admin.html#release=${dateKey(selectedDate)}_${selectedTime}`;
           const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
           $("tDay").textContent = `${fmtDate(selectedDate)} ${selectedDate.getFullYear()}`;
           $("tTime").textContent = range;
-          $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (note ? `<dt>Note</dt><dd>${escapeHtml(note)}</dd>` : "");
+          $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (mode ? `<dt>Work mode</dt><dd>${escapeHtml(mode)}</dd>` : "") + (loc ? `<dt>Location</dt><dd>${escapeHtml(loc)}</dd>` : "") + (note ? `<dt>Note</dt><dd>${escapeHtml(note)}</dd>` : "");
           $("waLink").href = waUrl;
+          $("waLink2").href = relMsg ? `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(relMsg)}` : "#";
+          $("waLink2").classList.toggle("hidden", !relMsg);
           setReminderLinks(selectedDate, selectedTime);
           $("bookingArea").classList.add("hidden");
           $("successBox").classList.remove("hidden");
@@ -1204,15 +1236,11 @@
           }
         } else if (data.needAccess) {
           const when = `${fmtDate(selectedDate)} ${selectedDate.getFullYear()}, ${fmtRange(selectedTime)}`;
-          const req = `Hello, I'm ${name} (${phone}). I'd like to book ${when}. Please give me access.` +
-            (note ? `\nNote: ${note}` : "") + `\n\nTeacher, tap to approve and book: ${SITE}admin.html#approve=${data.phone}`;
+          const req = `👋 Hello, I'm ${name}. Please give me access to book hours.` + (data.code ? `\n\n✅ To approve (admin only): ${SITE}admin.html#a=${data.code}` : "");
           const reqUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(req)}`;
           $("accessLink").href = reqUrl; $("accessBox").classList.remove("hidden");
-          $("accessText").innerHTML = data.held
-            ? `<b>Your hour is held:</b> ${escapeHtml(when)}. Send the request on WhatsApp. It is booked for you as soon as the teacher approves.`
-            : `<b>First time booking?</b> Every student needs a one-time OK. Send the request on WhatsApp.`;
-          showError(/removed/i.test(data.error || "") ? "Your access was removed. Ask on WhatsApp to get it back." : (data.held ? "" : "First time? Ask for access on WhatsApp, then book."));
-          if (data.held) { booked.add(`${dateKey(selectedDate)} ${selectedTime}`); renderDays(); renderClock(); }
+          $("accessText").innerHTML = `<b>First time here?</b> Ask for permission first. Send the request on WhatsApp. Once you are approved, come back and book your hour.`;
+          showError(/removed/i.test(data.error || "") ? "Your access was removed. Ask on WhatsApp to get it back." : "Not booked yet. Get permission first, then book.");
           if (waWin && !waWin.closed) waWin.location.href = reqUrl; else if (waWin) waWin.close();
         } else {
           if (waWin) waWin.close();
@@ -1254,10 +1282,10 @@
     $("nextWeek").onclick = () => { if (weekOffset < CONFIG.weeksAhead - 1) changeWeek(1); };
     addEventListener("resize", () => { if (!isPhonePortrait()) document.body.classList.remove("step2"); });
 
-    $("hoursText").textContent = `Mon–Sat, ${fmtTime(CONFIG.startHour, 0)} to ${CONFIG.endHour === 24 ? "midnight" : fmtTime(CONFIG.endHour, 0)}`;
+    $("hoursText").textContent = `Mon–Sat, ${fmtTime(CONFIG.startHour, 0)} to ${fmtTime(CONFIG.endHour % 24, 0)}`;
     if (demo) $("setupWarn").classList.remove("hidden");
 
-    try { const me = JSON.parse(localStorage.getItem("rk-me") || "null"); if (me) { $("name").value = me.name || ""; $("phone").value = me.phone || ""; } } catch (e) {}
+    try { const me = JSON.parse(localStorage.getItem("rk-me") || "null"); if (me) { $("name").value = me.name || ""; $("phone").value = me.phone || ""; $("mode").value = me.mode || ""; $("loc").value = me.loc || ""; } } catch (e) {}
     renderDays(); renderClock(); update(); loadBooked();
     setTimeout(() => owlTalk("Hi! Pick a free hour."), 1200);
     setInterval(() => {

@@ -1223,13 +1223,13 @@
           const [sh_, sm_] = selectedTime.split(":").map(Number), st_ = sh_ * 60 + sm_, mins = CONFIG.slotMinutes || 60;
           const dur = mins % 60 === 0 ? `${mins / 60} Hour${mins === 60 ? "" : "s"}` : `${mins} Minutes`;
           const longDay = selectedDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" }).replace(/^(\w+) /, "$1, ");
-          let msg = `👋 Hello, 🕵️ Agent - 1  ✅ I have booked a ${mins === 60 ? "1-hour" : dur} slot.\n👤 Name: ${name}\n📅 Date: ${longDay}\n⏰ Time: ${t12(st_)} – ${t12(st_ + mins)}`;
+          let msg = `👋 Hello, 🕵️ Agent - ${data.agent || 1}  ✅ I have booked a ${mins === 60 ? "1-hour" : dur} slot.\n👤 Name: ${name}\n📅 Date: ${longDay}\n⏰ Time: ${t12(st_)} – ${t12(st_ + mins)}`;
           if (note) msg += `\n💼 Designation: ${note}`;
           const relMsg = "";   // release link is not sent; release from the admin page list
           const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
           $("tDay").textContent = `${fmtDate(selectedDate)} ${selectedDate.getFullYear()}`;
           $("tTime").textContent = range;
-          $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (mode ? `<dt>Work mode</dt><dd>${escapeHtml(mode)}</dd>` : "") + (loc ? `<dt>Location</dt><dd>${escapeHtml(loc)}</dd>` : "") + (note ? `<dt>Designation</dt><dd>${escapeHtml(note)}</dd>` : "");
+          $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (mode ? `<dt>Work mode</dt><dd>${escapeHtml(mode)}</dd>` : "") + (loc ? `<dt>Location</dt><dd>${escapeHtml(loc)}</dd>` : "") + (data.agent ? `<dt>Agent</dt><dd>Agent - ${data.agent}</dd>` : "") + (note ? `<dt>Designation</dt><dd>${escapeHtml(note)}</dd>` : "");
           $("waLink").href = waUrl;
           $("waLink2").href = relMsg ? `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(relMsg)}` : "#";
           $("waLink2").classList.toggle("hidden", !relMsg);

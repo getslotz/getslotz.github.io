@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Book your hour — RK</title>
+  <title>Book · Learn · Grow — book your hour</title>
   <meta name="claude:search" content="A one-hour slot booking page for students, Monday to Saturday from 7 am to midnight. Students pick a day, tap a free hour on a round clock dial and confirm or book on WhatsApp. Calm sunlit bamboo grove with swaying stalks, drifting leaves, light rays and two playful cartoon pandas; every tap sparks a small nature effect. Appointment scheduler, tuition class booking.">
-  <meta name="description" content="Book a one-hour slot with RK, Monday to Saturday, 7 am to midnight.">
+  <meta name="description" content="Book a one-hour class, Monday to Saturday, 7 am to midnight.">
   <meta name="theme-color" content="#cfe3b4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,6 +152,8 @@
     }
     .brand { display: inline-flex; align-items: center; gap: 8px; }
     .mark { font-family: "Young Serif", Georgia, serif; font-size: 1.25rem; letter-spacing: .01em; }
+    .mark { white-space: nowrap; }
+    @media (max-width: 480px) { .mark { font-size: .98rem; } .hours { font-size: .72rem !important; text-align: right; } }
     .owl { position: relative; width: 38px; height: 38px; cursor: pointer; flex: none; }
     .owl svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .owl .head { transform-box: fill-box; transform-origin: 50% 90%; animation: nod 4s ease-in-out infinite; }
@@ -442,8 +444,8 @@
 
 
     <header class="top">
-      <span class="brand"><span class="mark"><i aria-hidden="true"></i>RK</span>
-        <span class="owl" id="owl" role="img" aria-label="RK's panda mascot">
+      <span class="brand"><span class="mark"><i aria-hidden="true"></i>Book · Learn · Grow</span>
+        <span class="owl" id="owl" role="img" aria-label="Panda mascot">
           <svg viewBox="0 0 100 100" aria-hidden="true"><g class="head">
               <circle cx="24" cy="26" r="15" fill="#151515"/><circle cx="76" cy="26" r="15" fill="#151515"/>
               <ellipse cx="50" cy="56" rx="40" ry="36" fill="#fff" stroke="#e3e6dc" stroke-width="2"/>
@@ -504,8 +506,8 @@
         <div class="chosen" id="chosen"></div>
         <div class="error" id="error" role="alert"></div>
         <div class="access hidden" id="accessBox">
-          <p><b>First time booking?</b> RK gives each student access once. Send the request on WhatsApp. When RK says yes, come back and book.</p>
-          <a class="btn wa" id="accessLink" href="#" target="_blank" rel="noopener">Ask RK for access on WhatsApp</a>
+          <p><b>First time booking?</b> Every student needs a one-time OK. Send the request on WhatsApp. Once you are approved, come back and book.</p>
+          <a class="btn wa" id="accessLink" href="#" target="_blank" rel="noopener">Ask for access on WhatsApp</a>
         </div>
         <div class="spacer"></div>
         <button class="btn wa" id="waBookBtn" type="button">
@@ -954,7 +956,7 @@
           const range = fmtRange(selectedTime);
           let msg = `Hello, I have booked an hour.\n\nName: ${name}\nPhone: ${phone}\nDay: ${fmtDate(selectedDate)} ${selectedDate.getFullYear()}\nTime: ${range}`;
           if (note) msg += `\nNote: ${note}`;
-          msg += `\n\nRK, to release this hour: ${SITE}admin.html#release=${dateKey(selectedDate)}_${selectedTime}`;
+          msg += `\n\nTo release this hour (teacher only): ${SITE}admin.html#release=${dateKey(selectedDate)}_${selectedTime}`;
           const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
           $("tDay").textContent = `${fmtDate(selectedDate)} ${selectedDate.getFullYear()}`;
           $("tTime").textContent = range;
@@ -968,10 +970,10 @@
             else setTimeout(() => { location.href = waUrl; }, 1200);
           }
         } else if (data.needAccess) {
-          const req = `Hello RK, I'm ${name} (${phone}). Please give me access to book hours.\n\nRK, tap to approve: ${SITE}admin.html#approve=${data.phone}`;
+          const req = `Hello, I'm ${name} (${phone}). Please give me access to book hours.\n\nTeacher, tap to approve: ${SITE}admin.html#approve=${data.phone}`;
           const reqUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(req)}`;
           $("accessLink").href = reqUrl; $("accessBox").classList.remove("hidden");
-          showError(data.error);
+          showError(/removed/i.test(data.error || "") ? "Your access was removed. Ask on WhatsApp to get it back." : "First time? Ask for access on WhatsApp, then book.");
           if (waWin && !waWin.closed) waWin.location.href = reqUrl; else if (waWin) waWin.close();
         } else {
           if (waWin) waWin.close();

@@ -141,7 +141,8 @@
     @keyframes spark { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
     /* Little walking panda */
     .walker { position: fixed; left: 0; bottom: 0; width: 62px; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; }
-    .walker svg { width: 100%; display: block; overflow: visible; }
+    .walker svg { width: 100%; display: block; overflow: visible; transition: transform .35s ease; }
+    .walker.left svg { transform: scaleX(-1); }
     .walker .wleg { transform-box: fill-box; transform-origin: 50% 8%; }
     .walker.moving .l1, .walker.moving .l4 { animation: wstep .42s ease-in-out infinite alternate; }
     .walker.moving .l2, .walker.moving .l3 { animation: wstep .42s ease-in-out infinite alternate-reverse; }
@@ -276,19 +277,20 @@
     .viewsw button { border: 0; background: transparent; border-radius: 999px; padding: 5px 16px; font-weight: 900; font-size: .85rem; cursor: pointer; color: #000; }
     .viewsw button[aria-selected="true"] { background: #000; color: #ffd23f; }
     .slot-list { display: none; width: 100%; height: auto; max-height: 100%; overflow-y: auto; align-content: start; align-self: start;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; padding: 8px;
-      background: rgba(252,253,245,.92); border-radius: 22px; box-shadow: 0 16px 40px rgba(20,40,10,.22); }
+      grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 6px 2px;
+      background: transparent; border-radius: 0; box-shadow: none; }
+    .sl { box-shadow: 0 4px 12px rgba(10,30,5,.28); }
     body.listview .dial { display: none; }
     body.listview .slot-list { display: grid; }
     body.listview .clock-wrap { place-items: stretch; }
-    .sl { border: 2px solid #4f9a37; background: #d6ecc8; border-radius: 12px; padding: 6px 4px; font-weight: 900; font-size: .9rem; color: #000;
+    .sl { border: 2px solid #4f9a37; background: #d6ecc8; border-radius: 9px; padding: 4px 2px; font-weight: 900; font-size: .74rem; color: #000;
       cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; letter-spacing: .02em; transition: transform .2s var(--spring); }
     .sl { white-space: nowrap; }
-    @media (max-height: 720px) and (max-width: 760px) { .sl { padding: 3px 2px; font-size: .84rem; border-radius: 10px; } .sl small { font-size: .6rem; } .slot-list { gap: 5px; padding: 6px; } }
-    @media (min-width: 761px) { .slot-list { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } }
-    .sl small { font-size: .66rem; font-weight: 800; color: #2f6b22; letter-spacing: .04em; }
+    @media (max-height: 720px) and (max-width: 760px) { .sl { padding: 3px 2px; font-size: .7rem; border-radius: 9px; } .sl small { font-size: .52rem; } .slot-list { gap: 5px; padding: 6px; } }
+    @media (min-width: 761px) { .slot-list { grid-template-columns: repeat(5, 1fr); max-width: 600px; margin: 0 auto; } .sl { font-size: .82rem; } }
+    .sl small { font-size: .54rem; font-weight: 800; color: #2f6b22; letter-spacing: .04em; }
     .sl:active { transform: scale(.95); }
-    .sl.bk { background: repeating-linear-gradient(45deg, rgba(227,87,74,.18) 0 6px, rgba(255,255,255,.7) 6px 12px); border-color: #e3574a; cursor: not-allowed; }
+    .sl.bk { background: repeating-linear-gradient(45deg, #f7cfc9 0 6px, #fff4f1 6px 12px); border-color: #e3574a; cursor: not-allowed; }
     .sl.bk small { color: #b3261e; }
     .sl.ps { opacity: .4; cursor: default; }
     .sl.on { background: #ffd23f; border: 2.5px solid #000; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
@@ -466,10 +468,10 @@
         </g>
       </g>
       <g class="wrose">
-        <path d="M72 30 Q 80 22, 79 10" stroke="#3f8a2c" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path d="M77 20 q 6 -3 8 1 q -5 2 -8 -1z" fill="#4fa63a"/>
-        <circle cx="79" cy="8" r="6.5" fill="url(#rosePetal)"/>
-        <path d="M75.5 7.5 q 3.5 -4.5 7 0 q -2 3.5 -5 2" stroke="#8c0f24" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <rect x="70" y="4" width="4.5" height="30" rx="2.2" fill="#8bbf55" transform="rotate(25 72 19)"/>
+        <path d="M74 12 l 3 -1 M72 20 l 3 -1" stroke="#5f8f37" stroke-width="1.4" transform="rotate(25 72 19)"/>
+        <path d="M80 6 C 86 0, 94 0, 99 3 C 93 5, 86 7, 80 6Z" fill="#6cae46"/>
+        <path d="M79 9 C 86 10, 91 15, 93 21 C 87 17, 82 14, 79 9Z" fill="#5a9a3a"/>
       </g>
     </svg>
   </div>
@@ -500,7 +502,12 @@
           <path class="mouth" d="M89 115 Q 95 120, 101 115" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round"/><g class="smile"><path d="M85 113 Q 95 128, 105 113 Z" fill="#6b2323"/><path d="M90 120 Q 95 124, 100 120 Q 95 118, 90 120Z" fill="#e8807a"/></g><g class="joy"><path d="M75 95 Q 80 88, 85 95" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M105 95 Q 110 88, 115 95" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
           <ellipse cx="74" cy="112" rx="6" ry="3" fill="#f5b8b0" opacity=".55"/><ellipse cx="116" cy="112" rx="6" ry="3" fill="#f5b8b0" opacity=".55"/>
         </g>
-        <g class="stick"><g class="rose"><path d="M138 116 Q 130 94, 140 78" stroke="#3f8a2c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M134 98 q -12 -2 -14 -10 q 10 -1 14 10z" fill="#4fa63a"/><circle cx="140" cy="72" r="15" fill="url(#rosePetal)"/><path d="M131.0 70.5 q 9.0 -12.0 18.0 0 q -4.5 10.5 -13.5 6.0" stroke="#8c0f24" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M135.5 73.5 q 5.25 -6.75 9.0 0" stroke="#8c0f24" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="134.75" cy="66.0" r="3.3" fill="#ffd0d8" opacity=".8"/></g></g>
+        <g class="stick">
+          <rect x="112" y="64" width="8" height="70" rx="3" fill="#8bbf55" transform="rotate(28 116 99)"/>
+          <path d="M131 66 l 4 -1.5 M127 78 l 4 -1.5" stroke="#5f8f37" stroke-width="2" transform="rotate(28 116 99)"/>
+          <path d="M138 58 C 150 48, 164 46, 176 50 C 164 54, 150 58, 138 58Z" fill="#6cae46"/>
+          <path d="M136 62 C 146 64, 156 72, 160 82 C 150 76, 142 70, 136 62Z" fill="#5a9a3a"/>
+        </g>
         <ellipse cx="122" cy="122" rx="15" ry="11" fill="url(#dark)" transform="rotate(-30 122 122)"/>
         <ellipse cx="70" cy="128" rx="14" ry="10" fill="url(#dark)" transform="rotate(20 70 128)"/>
       </g>
@@ -522,7 +529,7 @@
           <g class="blink b"><circle cx="207" cy="113" r="3.6" fill="#fff"/><circle cx="231" cy="113" r="3.6" fill="#fff"/><circle cx="208" cy="114" r="2" fill="#111"/><circle cx="230" cy="114" r="2" fill="#111"/><circle cx="209" cy="112.8" r=".8" fill="#fff"/><circle cx="231" cy="112.8" r=".8" fill="#fff"/></g>
           <ellipse cx="219" cy="125" rx="5" ry="3.6" fill="#1b1b1b"/>
           <path class="mouth" d="M214 131 Q 219 135, 224 131" stroke="#1b1b1b" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="smile"><path d="M211 129 Q 219 142, 227 129 Z" fill="#6b2323"/><path d="M215 135 Q 219 138, 223 135 Q 219 133, 215 135Z" fill="#e8807a"/></g><g class="joy"><path d="M203 114 Q 207 108, 211 114" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M227 114 Q 231 108, 235 114" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
-          <g class="paw"><g class="rose"><path d="M260 136 Q 252 114, 262 98" stroke="#3f8a2c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M256 118 q -12 -2 -14 -10 q 10 -1 14 10z" fill="#4fa63a"/><circle cx="262" cy="92" r="14" fill="url(#rosePetal)"/><path d="M253.6 90.6 q 8.4 -11.200000000000001 16.8 0 q -4.2 9.799999999999999 -12.6 5.6000000000000005" stroke="#8c0f24" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M257.8 93.4 q 4.8999999999999995 -6.3 8.4 0" stroke="#8c0f24" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="257.1" cy="86.4" r="3.08" fill="#ffd0d8" opacity=".8"/></g><ellipse cx="232" cy="142" rx="12" ry="9" fill="url(#dark)" transform="rotate(-40 232 142)"/></g>
+          <g class="paw"><g class="shoot"><rect x="244" y="98" width="6" height="46" rx="3" fill="#8bbf55" transform="rotate(18 247 121)"/><path d="M252 100 C 260 92, 270 92, 278 96 C 268 99, 260 101, 252 100Z" fill="#6cae46"/></g><ellipse cx="232" cy="142" rx="12" ry="9" fill="url(#dark)" transform="rotate(-40 232 142)"/></g>
           <g class="paw b"><ellipse cx="236" cy="160" rx="11" ry="8" fill="url(#dark)" transform="rotate(-20 236 160)"/></g>
         </g>
       </g></g>
@@ -885,28 +892,31 @@
         w.style.bottom = Math.max(0, innerHeight - p.bottom + (document.body.classList.contains("split") ? 0 : 4)) + "px";
         w.style.width = (document.body.classList.contains("split") ? 52 : 64) + "px";
       }
+      const spots = () => { const A = $("pandaA").getBoundingClientRect(), B = $("pandaB").getBoundingClientRect(), ww = W();
+        return { a: A.right - ww * .35, b: B.left - ww * .75 }; };
+      async function roseAtA() {
+        walkerBusy = true; w.classList.remove("left"); await sleep(350); w.classList.add("rose"); pandaAct("wave");
+        await sleep(2600); w.classList.remove("rose"); walkerBusy = false;
+      }
+      async function fightAtB() {
+        walkerBusy = true; w.classList.remove("left"); w.classList.add("tussle"); pandaAct("fight");
+        const r2 = w.getBoundingClientRect();
+        pop(r2.right - 6, r2.top - 6, "✦"); await sleep(600); pop(r2.right + 2, r2.top + 2, "💥"); await sleep(700); pop(r2.right - 10, r2.top - 14, "✦");
+        await sleep(900); w.classList.remove("tussle"); walkerBusy = false;
+      }
       async function loop() {
         await sleep(3500);
+        setFloor(); x = -W() - 20; place(); w.style.opacity = 1;
+        await walkTo(spots().a);                       // first time: walk in from the edge
         for (;;) {
           while (document.hidden) await sleep(1000);
           setFloor();
-          const A = $("pandaA").getBoundingClientRect(), B = $("pandaB").getBoundingClientRect(), ww = W();
-          x = -ww - 20; place(); w.style.opacity = 1;
-          // 1) walk in to the first panda and show the rose together
-          await walkTo(A.right - ww * .35);
-          walkerBusy = true; w.classList.add("rose"); pandaAct("wave");
-          const r = w.getBoundingClientRect(); pop(r.right - 14, r.top - 10, "♥"); await sleep(900); pop(r.right - 4, r.top - 18, "♥");
-          await sleep(1700); w.classList.remove("rose"); walkerBusy = false;
-          // 2) walk on to the other panda and have a tiny play-fight
-          const B2 = $("pandaB").getBoundingClientRect();
-          if (B2.left - ww * .75 > x + 20) await walkTo(B2.left - ww * .75);
-          walkerBusy = true; w.classList.add("tussle"); pandaAct("fight");
-          const r2 = w.getBoundingClientRect();
-          pop(r2.right - 6, r2.top - 6, "✦"); await sleep(600); pop(r2.right + 2, r2.top + 2, "💥"); await sleep(700); pop(r2.right - 10, r2.top - 14, "✦");
-          await sleep(900); w.classList.remove("tussle"); walkerBusy = false;
-          // 3) say bye and walk off the far side, then start again
-          await walkTo(innerWidth + 30);
-          w.style.opacity = 0; await sleep(2500);
+          await roseAtA();                             // rose with the first panda
+          w.classList.remove("left"); await walkTo(spots().b);
+          await fightAtB();                            // little play-fight with the second panda
+          w.classList.add("left"); await sleep(300);   // turn round and walk back
+          await walkTo(spots().a);
+          await sleep(600);
         }
       }
       addEventListener("resize", () => setTimeout(setFloor, 50));
@@ -1127,6 +1137,7 @@
       box.classList.toggle("set", !!(selectedDate && selectedTime));
       $("nextBtn").disabled = !(selectedDate && selectedTime);
       $("nextBtn").classList.toggle("ready", !!selectedTime);
+      if (typeof placePandas === "function") requestAnimationFrame(placePandas);
       $("nextBtn").innerHTML = selectedTime ? `<span>Next step: Fill your details</span><span class="pill">${fmtRange(selectedTime)}</span>` : "Tap a free hour first";
       $("error").textContent = "";
     }

@@ -354,6 +354,10 @@
     .btn.rem { flex: 1 1 180px; background: #000; color: #ffd23f; padding: 10px 12px; font-size: .9rem; }
     .btn.rem.alt { background: #fff; color: #000; box-shadow: inset 0 0 0 2px #000; }
     .btn.wa2 { background: #fff; color: #075e33; border: 2px solid #25d366; font-size: .92rem; }
+    .btn.wa2.now { background: var(--wa); color: #05301a; font-size: 1.02rem; box-shadow: 0 0 0 0 rgba(37,211,102,.6); animation: nudge 1.4s ease-out infinite; }
+    .btn.wa.done { background: #e6f4ea; color: #075e33; box-shadow: none; }
+    @keyframes nudge { 70% { box-shadow: 0 0 0 14px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
+    @media (prefers-reduced-motion: reduce) { .btn.wa2.now { animation: none; } }
     .btn.ghost { background: rgba(255,255,255,.8); border: 1px solid var(--line); color: var(--ink); margin-top: 10px; }
     .spin { width: 17px; height: 17px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -607,15 +611,15 @@
           <label for="phone">Mobile number</label>
           <input id="phone" type="tel" inputmode="tel" placeholder="Your 10-digit number" autocomplete="tel">
         </div>
-        <div class="field two">
+        <div class="field two hidden">
           <div><label for="mode">Work mode</label>
             <select id="mode"><option value="">Choose</option><option>Work from office</option><option>Remote</option><option>Hybrid</option></select></div>
           <div><label for="loc">Location</label>
             <input id="loc" type="text" placeholder="City, e.g. Pune" autocomplete="address-level2"></div>
         </div>
         <div class="field">
-          <label for="note">Note <span style="font-weight:400;color:var(--moss)">(optional)</span></label>
-          <textarea id="note" placeholder="Subject, topic, anything to prepare"></textarea>
+          <label for="note">Designation</label>
+          <input id="note" type="text" maxlength="80" required placeholder="e.g. QA Engineer" autocomplete="organization-title">
         </div>
         <div class="chosen" id="chosen"></div>
         <div class="error" id="error" role="alert"></div>
@@ -641,7 +645,7 @@
       </div>
       <a class="btn wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin-top:16px">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>
-        Step 1 · Send booking on WhatsApp
+        Send booking on WhatsApp
       </a>
       <a class="btn wa2 hidden" id="waLink2" href="#" target="_blank" rel="noopener" style="margin-top:8px">Step 2 · Send release link (admin only)</a>
       <div class="remind">
@@ -1198,11 +1202,12 @@
     async function doBook(viaWhatsApp) {
       $("error").textContent = "";
       const name = $("name").value.trim(), phone = $("phone").value.trim(), note = $("note").value.trim();
-      const mode = $("mode").value.trim(), loc = $("loc").value.trim();
+      const mode = "", loc = "";   // work mode and location are not asked any more
       if (!connected) return showError("Booking isn't connected yet.");
       if (!selectedDate || !selectedTime) return showError("Choose a day and a free hour first.");
       if (!name) { $("name").focus(); return showError("Enter your name."); }
       if (!/^[0-9+\s-]{10,15}$/.test(phone)) { $("phone").focus(); return showError("Enter a 10-digit mobile number."); }
+      if (!note) { $("note").focus(); return showError("Enter your designation."); }
 
       const waWin = viaWhatsApp ? window.open("", "_blank") : null;
       const bBtn = $("bookBtn"), wBtn = $("waBookBtn");
@@ -1214,18 +1219,21 @@
           $("accessBox").classList.add("hidden");
           try { localStorage.setItem("rk-me", JSON.stringify({ name, phone, mode, loc })); } catch (e) {}
           const range = fmtRange(selectedTime);
-          let msg = `👋 Hello, I have booked an hour.\n\n👤 Name: ${name}\n📅 Day: ${fmtDate(selectedDate)} ${selectedDate.getFullYear()}\n⏰ Time: ${range}`;
-          if (mode) msg += `\n💼 Work mode: ${mode}`;
-          if (loc) msg += `\n📍 Location: ${loc}`;
-          if (note) msg += `\n📝 Note: ${note}`;
-          const relMsg = `🔓 To release this hour (admin only): ${SITE}admin.html#release=${dateKey(selectedDate)}_${selectedTime}`;
+          const t12 = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; };
+          const [sh_, sm_] = selectedTime.split(":").map(Number), st_ = sh_ * 60 + sm_, mins = CONFIG.slotMinutes || 60;
+          const dur = mins % 60 === 0 ? `${mins / 60} Hour${mins === 60 ? "" : "s"}` : `${mins} Minutes`;
+          const longDay = selectedDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" }).replace(/^(\w+) /, "$1, ");
+          let msg = `👋 Hello, 🕵️ Agent - 1  ✅ I have booked a ${mins === 60 ? "1-hour" : dur} slot.\n👤 Name: ${name}\n📅 Date: ${longDay}\n⏰ Time: ${t12(st_)} – ${t12(st_ + mins)}`;
+          if (note) msg += `\n💼 Designation: ${note}`;
+          const relMsg = "";   // release link is not sent; release from the admin page list
           const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
           $("tDay").textContent = `${fmtDate(selectedDate)} ${selectedDate.getFullYear()}`;
           $("tTime").textContent = range;
-          $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (mode ? `<dt>Work mode</dt><dd>${escapeHtml(mode)}</dd>` : "") + (loc ? `<dt>Location</dt><dd>${escapeHtml(loc)}</dd>` : "") + (note ? `<dt>Note</dt><dd>${escapeHtml(note)}</dd>` : "");
+          $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (mode ? `<dt>Work mode</dt><dd>${escapeHtml(mode)}</dd>` : "") + (loc ? `<dt>Location</dt><dd>${escapeHtml(loc)}</dd>` : "") + (note ? `<dt>Designation</dt><dd>${escapeHtml(note)}</dd>` : "");
           $("waLink").href = waUrl;
           $("waLink2").href = relMsg ? `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(relMsg)}` : "#";
           $("waLink2").classList.toggle("hidden", !relMsg);
+          $("waLink2").classList.remove("now"); $("waLink").classList.remove("done"); $("waLink2").textContent = "Step 2 · Send release link (admin only)";
           setReminderLinks(selectedDate, selectedTime);
           $("bookingArea").classList.add("hidden");
           $("successBox").classList.remove("hidden");

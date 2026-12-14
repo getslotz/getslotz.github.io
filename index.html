@@ -7,15 +7,11 @@
   <meta name="claude:search" content="A one-hour slot booking page for students, Monday to Saturday from 7 am to midnight. Students pick a day, tap a free hour on a round clock dial and confirm or book on WhatsApp. Calm sunlit bamboo grove with swaying stalks, drifting leaves, light rays and two playful cartoon pandas; every tap sparks a small nature effect. Appointment scheduler, tuition class booking.">
   <meta name="description" content="Book a one-hour interview slot, Monday to Saturday, 7 am to midnight.">
   <meta name="theme-color" content="#cfe3b4">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="dns-prefetch" href="https://script.googleusercontent.com">
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito:wght@400;700;800;900&display=swap"></noscript>
   <style>
-    :root {
+    :root { --apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
       --ink: #1d331b;        /* deep bamboo shadow — main text */
       --mute: #5a7052;       /* secondary text */
       --leaf: #4f9a37;       /* free hours */
@@ -32,7 +28,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; }
     body {
-      font-family: "Nunito", ui-rounded, system-ui, sans-serif; color: var(--ink); line-height: 1.45; overflow: hidden;
+      font-family: var(--apple); color: var(--ink); line-height: 1.45; overflow: hidden;
       background: linear-gradient(180deg, #f7f4d8 0%, #dcebbf 30%, #a9cf86 62%, #6fa651 85%, #4f8a3b 100%);
     }
     button, input, textarea { font: inherit; color: inherit; }
@@ -177,7 +173,7 @@
       position: relative; z-index: 5;
     }
     .brand { display: inline-flex; align-items: center; gap: 8px; }
-    .mark { font-family: "Young Serif", Georgia, serif; font-size: 1.25rem; letter-spacing: .01em; }
+    .mark { font-family: var(--apple); font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
     .mark { white-space: nowrap; }
     @media (max-width: 480px) { .mark { font-size: .98rem; } .hours { font-size: .72rem !important; text-align: right; } }
     .owl { position: relative; width: 38px; height: 38px; cursor: pointer; flex: none; }
@@ -205,7 +201,7 @@
       border: 1px solid rgba(255,255,255,.75); box-shadow: 0 18px 50px rgba(40,70,20,.16);
     }
 
-    h1 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: clamp(1.7rem, 4.6vmin, 2.8rem); line-height: 1; letter-spacing: -.01em; text-shadow: 0 2px 18px rgba(255,255,240,.95), 0 0 2px rgba(255,255,240,.9); }
+    h1 { font-family: var(--apple); font-weight: 800; font-size: clamp(1.35rem, 4.2vmin, 2.4rem); line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 18px rgba(255,255,240,.95), 0 0 2px rgba(255,255,240,.9); }
     .pick-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .week { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .92rem; white-space: nowrap; }
     .arrow {
@@ -221,8 +217,8 @@
       border: 0; background: transparent; border-radius: 14px; padding: clamp(5px, 1vmin, 9px) 2px; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; line-height: 1.15; transition: background .25s, transform .3s var(--spring);
     }
-    .day small { font-size: .74rem; color: var(--mute); font-weight: 700; }
-    .day b { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: clamp(1.15rem, 3vmin, 1.5rem); }
+    .day small { font-size: .8rem; color: var(--ink); font-weight: 800; letter-spacing: .01em; }
+    .day b { font-family: var(--apple); font-weight: 800; font-size: clamp(1.2rem, 3.2vmin, 1.6rem); letter-spacing: -.01em; }
     .day .free { font-size: .68rem; color: var(--leaf); font-weight: 800; }
     .day:hover:not(:disabled):not(.on) { background: rgba(255,255,255,.7); }
     .day:active:not(:disabled) { transform: scale(.94); }
@@ -237,9 +233,9 @@
     svg.clock { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
     .face { fill: none; stroke: rgba(255,255,255,.8); }
     .tick { stroke: rgba(29,51,27,.3); stroke-width: 1.5; }
-    .hour-label { fill: var(--ink); font-family: "Nunito", sans-serif; font-size: 14px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: rgba(255,255,245,.85); stroke-width: 4px; }
+    .hour-label { fill: var(--ink); font-family: var(--apple); font-size: 14px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: rgba(255,255,245,.85); stroke-width: 4px; }
     .hour-label.on { fill: #000; }
-    .slot-label { font-family: "Nunito", sans-serif; font-weight: 900; text-anchor: middle; dominant-baseline: middle; pointer-events: none; letter-spacing: .02em; word-spacing: .06em; }
+    .slot-label { font-family: var(--apple); font-weight: 900; text-anchor: middle; dominant-baseline: middle; pointer-events: none; letter-spacing: .02em; word-spacing: .06em; }
     .slot-label.fr { fill: #000; }
     .slot-label.bk { fill: #000; paint-order: stroke; stroke: rgba(255,250,245,.95); stroke-width: 3px; }
     .slot-label.ps { fill: rgba(29,51,27,.35); }
@@ -269,7 +265,7 @@
     .now-mark { fill: var(--ink); }
 
     .center { position: absolute; inset: 30%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
-    .center .big { font-family: "Young Serif", Georgia, serif; font-size: clamp(.95rem, 7.4cqmin, 2rem); line-height: 1; white-space: nowrap; }
+    .center .big { font-family: var(--apple); font-size: clamp(.95rem, 7.4cqmin, 2rem); line-height: 1; white-space: nowrap; }
     .center .sub { font-size: clamp(.7rem, 3.6cqmin, .92rem); color: var(--mute); margin-top: 6px; font-weight: 700; }
     .center.swap .big { animation: swapIn .5s var(--ease); }
     @keyframes swapIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
@@ -313,7 +309,7 @@
     .l-on { background: var(--sun); }
 
     /* ---------- Details ---------- */
-    .details h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: 1.3rem; margin-bottom: clamp(8px, 1.4vmin, 14px); }
+    .details h2 { font-family: var(--apple); font-weight: 800; font-size: 1.3rem; margin-bottom: clamp(8px, 1.4vmin, 14px); }
     .field { margin-bottom: clamp(8px, 1.4vmin, 12px); }
     .field label { display: block; font-size: .85rem; font-weight: 800; margin-bottom: 4px; }
     .field input, .field textarea {
@@ -379,8 +375,8 @@
     .ticket { position: relative; background: #fffdf4; color: var(--ink); border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(30,60,20,.3); animation: print .8s var(--ease) both; }
     @keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-20px); } to { clip-path: inset(0); transform: none; } }
     .ticket .head { padding: 24px 24px 16px; }
-    .ticket .head p { font-size: .92rem; color: var(--mute); font-weight: 700; }
-    .ticket .head h2 { font-family: "Young Serif", Georgia, serif; font-weight: 400; font-size: clamp(2rem, 8vmin, 2.7rem); line-height: 1; margin-top: 4px; }
+    .ticket .head p { font-size: 1.02rem; color: var(--ink); font-weight: 800; }
+    .ticket .head h2 { font-family: var(--apple); font-weight: 800; letter-spacing: -.02em; font-size: clamp(2rem, 8vmin, 2.7rem); line-height: 1; margin-top: 4px; }
     .ticket .perf { position: relative; border-top: 2px dashed #d6d2b8; margin: 0 18px; }
     .ticket .perf::before, .ticket .perf::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #b5d695; }
     .ticket .perf::before { left: -30px; } .ticket .perf::after { right: -30px; }
@@ -404,7 +400,7 @@
       .pandas { width: 120px; z-index: 1; }
       h1 { font-size: 1.3rem; white-space: nowrap; }
       .week { font-size: .8rem; gap: 4px; } .arrow { width: 32px; height: 32px; }
-      .day small { font-size: .66rem; } .day .free { font-size: .6rem; }
+      .day small { font-size: .74rem; } .day .free { font-size: .6rem; }
     }
     /* ===== Phone, sideways ===== */
     @media (max-height: 520px) and (orientation: landscape) {
@@ -590,7 +586,7 @@
           <h1>Pick your hour</h1>
           <div class="week">
             <button class="arrow" id="prevWeek" type="button" aria-label="Previous week"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <span id="weekLabel"></span>
+            <span id="weekLabel" style="font-weight:800"></span>
             <button class="arrow" id="nextWeek" type="button" aria-label="Next week"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>

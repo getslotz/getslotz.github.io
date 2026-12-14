@@ -1313,8 +1313,8 @@
           if (waWin && !waWin.closed) waWin.location.href = reqUrl; else if (waWin) waWin.close();
         } else {
           if (waWin) waWin.close();
-          showError(data.error || "Booking didn't go through. Try again.");
-          selectedTime = null; loadBooked();
+          if (data.limit) { showError(data.error); owlTalk("Only 2 hours a day. Try another day!"); }
+          else { selectedTime = null; await loadBooked(); showError(data.error || "Booking didn't go through. Try again."); }
         }
       } catch (err) {
         if (waWin) waWin.close();

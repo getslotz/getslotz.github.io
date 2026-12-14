@@ -45,8 +45,9 @@ button:disabled{opacity:.5;cursor:wait}
     <h2>Enter admin password</h2>
     <form class="row" id="loginForm">
       <input id="key" type="password" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password" required>
-      <button class="go" type="submit">Open admin</button>
+      <button class="go" type="submit" id="sendBtn">Open admin</button>
     </form>
+    <p class="muted">Password is asked every time. It is never saved on this device.</p>
     <p class="msg err" id="loginMsg"></p>
   </section>
 
@@ -110,11 +111,13 @@ button:disabled{opacity:.5;cursor:wait}
   const fmt = h => `${h % 12 === 0 ? 12 : h % 12} ${(h % 24) >= 12 ? "pm" : "am"}`;
   const range = t => { const h = +t.split(":")[0]; return `${fmt(h)} – ${h + 1 === 24 ? "midnight" : fmt(h + 1)}`; };
   let key = "", week = 0;
-  try { key = localStorage.getItem("rk-admin") || ""; } catch (e) {}
+  try { localStorage.removeItem("rk-admin"); sessionStorage.removeItem("rk-admin"); } catch (e) {}   // never remember the password
 
   async function call(body) {
     const r = await fetch(API, { method: "POST", body: JSON.stringify({ key, ...body }) });
-    return r.json();
+    const j = await r.json();
+    if (j && j.relogin) { location.reload(); }
+    return j;
   }
   function monday(off) {
     const t = new Date(); t.setHours(0, 0, 0, 0);
@@ -168,7 +171,7 @@ button:disabled{opacity:.5;cursor:wait}
   });
   $("prev").onclick = () => { week--; load(); };
   $("next").onclick = () => { week++; load(); };
-  $("logout").onclick = () => { try { localStorage.removeItem("rk-admin"); } catch (e) {} location.reload(); };
+  $("logout").onclick = () => { key = ""; location.reload(); };
 
   /* ===== Students ===== */
   async function loadStudents() {
@@ -185,8 +188,8 @@ button:disabled{opacity:.5;cursor:wait}
       }).join("") || '<p class="empty">No students yet.</p>';
     } catch (e) { $("stuMsg").className = "msg err"; $("stuMsg").textContent = e.message || "Could not load students."; }
   }
-  async function setAccess(action, phone, name, msgEl) {
-    const res = await call({ action, phone, name });
+  async function setAccess(action, phone, name, msgEl, code) {
+    const res = await call(code ? { action, code, name } : { action, phone, name });
     if (!res.ok) throw new Error(res.error);
     msgEl.className = "msg ok";
     const who = res.name || res.phone;
@@ -210,15 +213,23 @@ button:disabled{opacity:.5;cursor:wait}
 
   /* ===== One-tap actions from a WhatsApp link: #approve=PHONE or #release=DATE_TIME ===== */
   async function quick() {
-    const m = location.hash.match(/^#(approve|release)=(.+)$/); if (!m) return;
-    const [, act, val] = m, box = $("quick");
+    const m = location.hash.match(/^#(approve|release|a|r)=(.+)$/); if (!m) return;
+    let [, act, val] = m; const box = $("quick");
+    if (act === "a") act = "approve";
+    if (act === "r") {   // coded release link: look the booking up first
+      try { const b = await call({ action: "byCode", code: decodeURIComponent(val) }); if (!b.ok) throw new Error(b.error);
+        window.__relCode = decodeURIComponent(val); act = "release"; val = encodeURIComponent(`${b.date}_${b.time}`); }
+      catch (e) { box.classList.remove("hidden"); $("quickTitle").textContent = "Release this hour?"; $("quickText").textContent = e.message; $("quickYes").classList.add("hidden"); $("quickNo").onclick = () => box.classList.add("hidden"); return; }
+    }
     box.classList.remove("hidden");
     if (act === "approve") {
-      const phone = decodeURIComponent(val);
+      const v = decodeURIComponent(val), isPhone = /^\d{10}$/.test(v);
       $("quickTitle").textContent = "Give booking access?";
-      $("quickText").textContent = `Mobile number ${phone}. Their chosen hour gets booked, and after this they can book any free hour.`;
+      $("quickText").textContent = "After this they can book any free hour themselves.";
+      try { const st = await call({ action: "students" }); const who = (st.students || []).find(x => isPhone ? x.phone === v : x.code === v);
+        if (who) $("quickText").textContent = `${who.name || "Student"} (${who.phone}). After this they can book any free hour themselves.`; } catch (e) {}
       $("quickYes").textContent = "Give access";
-      $("quickYes").onclick = async () => { $("quickYes").disabled = true; try { await setAccess("approve", phone, "", $("quickMsg")); $("quickYes").classList.add("hidden"); $("quickNo").textContent = "Done"; } catch (e) { $("quickYes").disabled = false; $("quickMsg").className = "msg err"; $("quickMsg").textContent = e.message; } };
+      $("quickYes").onclick = async () => { $("quickYes").disabled = true; try { await setAccess("approve", isPhone ? v : "", "", $("quickMsg"), isPhone ? "" : v); $("quickYes").classList.add("hidden"); $("quickNo").textContent = "Done"; } catch (e) { $("quickYes").disabled = false; $("quickMsg").className = "msg err"; $("quickMsg").textContent = e.message; } };
     } else {
       const [date, time] = decodeURIComponent(val).split("_");
       const [y, mo, d] = date.split("-").map(Number), dt = new Date(y, mo - 1, d);
@@ -227,7 +238,7 @@ button:disabled{opacity:.5;cursor:wait}
       $("quickYes").textContent = "Release hour"; $("quickYes").className = "red";
       $("quickYes").onclick = async () => {
         $("quickYes").disabled = true;
-        try { const res = await call({ action: "release", date, time }); if (!res.ok) throw new Error(res.error);
+        try { const res = await call(window.__relCode ? { action: "release", code: window.__relCode } : { action: "release", date, time }); if (!res.ok) throw new Error(res.error);
           $("quickMsg").className = "msg ok"; $("quickMsg").textContent = "Released. Students can book this hour now."; $("quickYes").classList.add("hidden"); $("quickNo").textContent = "Done"; load(); }
         catch (e) { $("quickYes").disabled = false; $("quickMsg").className = "msg err"; $("quickMsg").textContent = e.message; }
       };
@@ -237,16 +248,16 @@ button:disabled{opacity:.5;cursor:wait}
   addEventListener("hashchange", () => { if (key) quick(); });
 
   async function enter(k) {
-    key = k; $("loginMsg").textContent = "";
+    key = k; $("loginMsg").textContent = ""; $("sendBtn").disabled = true;
     try {
       const res = await call({ action: "check" });
       if (!res.ok) throw new Error(res.error);
-      try { localStorage.setItem("rk-admin", key); } catch (e) {}
+      $("key").value = "";
       $("login").classList.add("hidden"); $("panel").classList.remove("hidden"); load(); loadStudents(); quick();
     } catch (e) { key = ""; $("loginMsg").textContent = e.message || "Could not connect. Check your internet."; }
+    $("sendBtn").disabled = false;
   }
   $("loginForm").addEventListener("submit", e => { e.preventDefault(); enter($("key").value.trim()); });
-  if (key) enter(key);
 }
 </script>
 </body>

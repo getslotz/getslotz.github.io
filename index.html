@@ -518,8 +518,8 @@
         <div class="chosen" id="chosen"></div>
         <div class="error" id="error" role="alert"></div>
         <div class="access hidden" id="accessBox">
-          <p><b>First time booking?</b> Every student needs a one-time OK. Send the request on WhatsApp. Once you are approved, come back and book.</p>
-          <a class="btn wa" id="accessLink" href="#" target="_blank" rel="noopener">Ask for access on WhatsApp</a>
+          <p id="accessText"><b>First time booking?</b> Every student needs a one-time OK. Send the request on WhatsApp.</p>
+          <a class="btn wa" id="accessLink" href="#" target="_blank" rel="noopener">Send request on WhatsApp</a>
         </div>
         <div class="spacer"></div>
         <button class="btn wa" id="waBookBtn" type="button">
@@ -1026,10 +1026,16 @@
             else setTimeout(() => { location.href = waUrl; }, 1200);
           }
         } else if (data.needAccess) {
-          const req = `Hello, I'm ${name} (${phone}). Please give me access to book hours.\n\nTeacher, tap to approve: ${SITE}admin.html#approve=${data.phone}`;
+          const when = `${fmtDate(selectedDate)} ${selectedDate.getFullYear()}, ${fmtRange(selectedTime)}`;
+          const req = `Hello, I'm ${name} (${phone}). I'd like to book ${when}. Please give me access.` +
+            (note ? `\nNote: ${note}` : "") + `\n\nTeacher, tap to approve and book: ${SITE}admin.html#approve=${data.phone}`;
           const reqUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(req)}`;
           $("accessLink").href = reqUrl; $("accessBox").classList.remove("hidden");
-          showError(/removed/i.test(data.error || "") ? "Your access was removed. Ask on WhatsApp to get it back." : "First time? Ask for access on WhatsApp, then book.");
+          $("accessText").innerHTML = data.held
+            ? `<b>Your hour is held:</b> ${escapeHtml(when)}. Send the request on WhatsApp. It is booked for you as soon as the teacher approves.`
+            : `<b>First time booking?</b> Every student needs a one-time OK. Send the request on WhatsApp.`;
+          showError(/removed/i.test(data.error || "") ? "Your access was removed. Ask on WhatsApp to get it back." : (data.held ? "" : "First time? Ask for access on WhatsApp, then book."));
+          if (data.held) { booked.add(`${dateKey(selectedDate)} ${selectedTime}`); renderDays(); renderClock(); }
           if (waWin && !waWin.closed) waWin.location.href = reqUrl; else if (waWin) waWin.close();
         } else {
           if (waWin) waWin.close();

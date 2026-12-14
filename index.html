@@ -218,6 +218,12 @@
     .tick { stroke: rgba(29,51,27,.3); stroke-width: 1.5; }
     .hour-label { fill: var(--ink); font-family: "Nunito", sans-serif; font-size: 14px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: rgba(255,255,245,.85); stroke-width: 4px; }
     .hour-label.on { fill: #000; }
+    .slot-label { font-family: "Nunito", sans-serif; font-weight: 900; text-anchor: middle; dominant-baseline: middle; pointer-events: none; letter-spacing: .02em; word-spacing: .06em; }
+    .slot-label.fr { fill: #000; }
+    .slot-label.bk { fill: #000; paint-order: stroke; stroke: rgba(255,250,245,.95); stroke-width: 3px; }
+    .slot-label.ps { fill: rgba(29,51,27,.35); }
+    .slot-label .bk2 { fill: #b3261e; font-size: 8.2px; letter-spacing: .06em; }
+    .slot-label.on { fill: #000; font-weight: 900; }
 
     .seg { cursor: pointer; transform-origin: 200px 200px; transition: transform .35s var(--spring), fill .25s, opacity .3s; }
     .seg.free { fill: var(--leaf); fill-opacity: .26; stroke: var(--leaf); stroke-opacity: .8; stroke-width: 1.2; }
@@ -247,6 +253,27 @@
     .center.swap .big { animation: swapIn .5s var(--ease); }
     @keyframes swapIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
 
+    .viewsw { align-self: center; display: inline-flex; background: rgba(255,255,245,.92); border: 2px solid #000; border-radius: 999px; padding: 3px; gap: 3px; flex: none; }
+    .viewsw button { border: 0; background: transparent; border-radius: 999px; padding: 5px 16px; font-weight: 900; font-size: .85rem; cursor: pointer; color: #000; }
+    .viewsw button[aria-selected="true"] { background: #000; color: #ffd23f; }
+    .slot-list { display: none; width: 100%; height: auto; max-height: 100%; overflow-y: auto; align-content: start; align-self: start;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; padding: 8px;
+      background: rgba(252,253,245,.92); border-radius: 22px; box-shadow: 0 16px 40px rgba(20,40,10,.22); }
+    body.listview .dial { display: none; }
+    body.listview .slot-list { display: grid; }
+    body.listview .clock-wrap { place-items: stretch; }
+    .sl { border: 2px solid #4f9a37; background: #d6ecc8; border-radius: 12px; padding: 6px 4px; font-weight: 900; font-size: .9rem; color: #000;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; letter-spacing: .02em; transition: transform .2s var(--spring); }
+    .sl { white-space: nowrap; }
+    @media (max-height: 720px) and (max-width: 760px) { .sl { padding: 3px 2px; font-size: .84rem; border-radius: 10px; } .sl small { font-size: .6rem; } .slot-list { gap: 5px; padding: 6px; } }
+    @media (min-width: 761px) { .slot-list { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } }
+    .sl small { font-size: .66rem; font-weight: 800; color: #2f6b22; letter-spacing: .04em; }
+    .sl:active { transform: scale(.95); }
+    .sl.bk { background: repeating-linear-gradient(45deg, rgba(227,87,74,.18) 0 6px, rgba(255,255,255,.7) 6px 12px); border-color: #e3574a; cursor: not-allowed; }
+    .sl.bk small { color: #b3261e; }
+    .sl.ps { opacity: .4; cursor: default; }
+    .sl.on { background: #ffd23f; border: 2.5px solid #000; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+    .sl.on small { color: #000; }
     .legend { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: .82rem; font-weight: 700; color: var(--ink); flex: none; }
     .legend span { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,245,.9); padding: 2px 9px; border-radius: 99px; }
     .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -491,6 +518,7 @@
             <svg class="clock" id="clock" viewBox="0 0 400 400" role="group" aria-label="Hours"></svg>
             <div class="center" id="center" aria-live="polite"></div>
           </div>
+          <div class="slot-list" id="slotList" role="group" aria-label="Hours"></div>
         </div>
         <div class="legend" aria-hidden="true">
           <span><i class="l-free"></i>Free</span>
@@ -633,6 +661,11 @@
         if (!CONFIG.breaks.includes(key)) list.push({ h, m, key });
       }
       return list;
+    }
+    function slotText(s) {   // "4–5 pm", "11am–12pm"
+      const e = s.h * 60 + s.m + CONFIG.slotMinutes, eh = Math.floor(e / 60) % 24;
+      const ap = h => (h % 24) >= 12 ? "pm" : "am", h12 = h => (h % 12) || 12;
+      return ap(s.h) === ap(eh) ? `${h12(s.h)} – ${h12(eh)} ${ap(eh)}` : `${h12(s.h)} ${ap(s.h)} – ${h12(eh)} ${ap(eh)}`;
     }
     function freeSlots(date) {
       const now = new Date(), dk = dateKey(date);
@@ -903,6 +936,14 @@
         }
         const delay = freshDay ? `style="animation-delay:${i * 28}ms"` : "";
         html += `<path class="${cls}" d="${arcPath(a0, a1)}" data-key="${s.key}" ${delay} ${focusable ? `tabindex="0" role="button" aria-label="${label}"` : `aria-hidden="true"`}></path>`;
+        { // time written inside each slot, running along the radius
+          const mid = i * step + step / 2, [sx, sy] = polar((R_IN + R_OUT) / 2, mid), rot = mid <= 180 ? mid - 90 : mid + 90;
+          const st = cls.includes(" on") ? "on" : cls.includes("booked") ? "bk" : cls.includes("past") || cls.includes("loading") ? "ps" : "fr";
+          const txt = slotText(s), fs = txt.length > 10 ? 7.6 : txt.length > 8 ? 9.8 : 10.8;
+          html += st === "bk"
+            ? `<text class="slot-label bk" x="${sx}" y="${sy}" font-size="${Math.min(fs, 8.6)}" transform="rotate(${rot} ${sx} ${sy})" aria-hidden="true"><tspan x="${sx}" dy="-5">${txt}</tspan><tspan class="bk2" x="${sx}" dy="10.5">Booked</tspan></text>`
+            : `<text class="slot-label ${st}" x="${sx}" y="${sy}" font-size="${fs}" transform="rotate(${rot} ${sx} ${sy})" aria-hidden="true">${txt}</text>`;
+        }
         const [lx, ly] = polar(R_LABEL, i * step);
         html += `<text class="hour-label ${selectedTime === s.key ? "on" : ""}" x="${lx}" y="${ly}" aria-hidden="true">${fmtTime(s.h, s.m).replace(" ", "")}</text>`;
         const [tx0, ty0] = polar(R_OUT + 4, i * step), [tx1, ty1] = polar(R_OUT + 9, i * step);
@@ -930,6 +971,10 @@
         requestAnimationFrame(() => requestAnimationFrame(() => { const hd = $("hand"); hd.style.transform = `rotate(${target}deg)`; hd.classList.add("arrive"); setTimeout(() => hd.classList.remove("arrive"), 900); }));
         handAngle = target;
       }
+      svg.querySelectorAll(".seg.booked").forEach(p => p.addEventListener("click", () => {
+        owlTalk(`Already booked: ${fmtRange(p.dataset.key)}`); showError(`${fmtRange(p.dataset.key)} is already booked. Pick another free hour.`);
+        p.classList.remove("taken"); void p.getBoundingClientRect(); p.classList.add("taken");
+      }));
       svg.querySelectorAll(".seg.free").forEach(p => {
         const pick = fromKey => {
           selectedTime = p.dataset.key; renderClock(new Set(booked)); update(true); owlTalk(`Nice! ${fmtRange(p.dataset.key)}`);
@@ -940,7 +985,31 @@
         p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(true); } });
       });
       renderCenter(selIdx >= 0 ? slots[selIdx] : null);
+      renderList();
     }
+
+    /* ===== List view: every hour as a tile ===== */
+    function renderList() {
+      const box = $("slotList"); if (!box) return;
+      const dk = selectedDate ? dateKey(selectedDate) : null, now = new Date();
+      box.innerHTML = slotList().map(s => {
+        let st = "fr", sub = "Free";
+        if (loading || !selectedDate) { st = "ps"; sub = loading ? "…" : ""; }
+        else {
+          const dt = new Date(selectedDate); dt.setHours(s.h, s.m, 0, 0);
+          if (booked.has(`${dk} ${s.key}`)) { st = "bk"; sub = "Booked"; }
+          else if (dt <= now) { st = "ps"; sub = "Passed"; }
+          if (selectedTime === s.key && st === "fr") { st = "on"; sub = "Your pick"; }
+        }
+        return `<button type="button" class="sl ${st}" data-key="${s.key}" ${st === "ps" ? "disabled" : ""}>${slotText(s)}<small>${sub}</small></button>`;
+      }).join("");
+    }
+    $("slotList").addEventListener("click", e => {
+      const b = e.target.closest(".sl"); if (!b || b.disabled) return;
+      if (b.classList.contains("bk")) { owlTalk(`Already booked: ${fmtRange(b.dataset.key)}`); showError(`${fmtRange(b.dataset.key)} is already booked. Pick another free hour.`); return; }
+      selectedTime = b.dataset.key; renderClock(new Set(booked)); update(true); owlTalk(`Nice! ${fmtRange(b.dataset.key)}`);
+    });
+    document.body.classList.add("listview");   // hours are shown as a list (the clock is hidden)
 
     function renderCenter(slot) {
       const c = $("center");

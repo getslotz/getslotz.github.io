@@ -139,6 +139,25 @@
     @keyframes bfly { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 30% { transform: translate(30px,-60px) rotate(15deg); } 60% { transform: translate(-20px,-140px) rotate(-10deg); } 100% { transform: translate(60px,-260px) rotate(20deg); opacity: 0; } }
     .fx-spark { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff8d0; box-shadow: 0 0 10px 3px rgba(255,236,150,.9); animation: spark 1.2s ease-out forwards; }
     @keyframes spark { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
+    /* Little walking panda */
+    .walker { position: fixed; left: 0; bottom: 0; width: 62px; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; }
+    .walker svg { width: 100%; display: block; overflow: visible; }
+    .walker .wleg { transform-box: fill-box; transform-origin: 50% 8%; }
+    .walker.moving .l1, .walker.moving .l4 { animation: wstep .42s ease-in-out infinite alternate; }
+    .walker.moving .l2, .walker.moving .l3 { animation: wstep .42s ease-in-out infinite alternate-reverse; }
+    .walker.moving .wbody { animation: wbob .21s ease-in-out infinite alternate; }
+    @keyframes wstep { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+    @keyframes wbob { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+    .walker .whead { transform-box: fill-box; transform-origin: 30% 80%; }
+    .walker.moving .whead { animation: wnod .42s ease-in-out infinite alternate; }
+    @keyframes wnod { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+    .walker .wrose { transform-box: fill-box; transform-origin: 0% 100%; transform: scale(0); transition: transform .45s var(--spring); }
+    .walker.rose .wrose { transform: scale(1.15) rotate(-6deg); }
+    .walker.rose .whead { animation: wnod .5s ease-in-out 4 alternate; }
+    .walker.tussle .wbody { animation: wtussle .28s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes wtussle { 0% { transform: translateX(0) rotate(0); } 50% { transform: translateX(4px) rotate(7deg); } 100% { transform: translateX(-2px) rotate(-6deg) translateY(-3px); } }
+    .w-pow { position: fixed; z-index: 4; pointer-events: none; font-size: 20px; animation: wpow .9s ease-out forwards; }
+    @keyframes wpow { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 30% { opacity: 1; transform: scale(1.2) rotate(8deg); } 100% { transform: scale(.9) translateY(-26px); opacity: 0; } }
     .fx-heart { position: absolute; font-size: 20px; color: #e06c58; animation: heart 1.4s ease-out forwards; }
     @keyframes heart { from { transform: translate(-50%, -50%) scale(.4); opacity: 1; } to { transform: translate(-50%, -140%) scale(1.3); opacity: 0; } }
 
@@ -423,6 +442,37 @@
     <div id="falling"></div>
   </div>
 
+
+  <div class="walker" id="walker" aria-hidden="true">
+    <svg viewBox="0 0 84 62">
+      <ellipse cx="40" cy="58" rx="30" ry="3.5" fill="rgba(0,0,0,.18)"/>
+      <g class="wbody">
+        <g class="wleg l1"><rect x="16" y="34" width="8" height="22" rx="4" fill="#161616"/></g>
+        <g class="wleg l2"><rect x="50" y="34" width="8" height="22" rx="4" fill="#161616"/></g>
+        <circle cx="12" cy="27" r="4" fill="#161616"/>
+        <ellipse cx="36" cy="32" rx="25" ry="15" fill="#fbfbf7" stroke="#e2e4dc" stroke-width="1"/>
+        <path d="M46 18 C 54 20, 58 30, 56 44 L 46 45 C 48 34, 46 26, 42 20 Z" fill="#161616"/>
+        <g class="wleg l3"><rect x="24" y="36" width="8" height="21" rx="4" fill="#232323"/></g>
+        <g class="wleg l4"><rect x="57" y="36" width="8" height="21" rx="4" fill="#232323"/></g>
+        <g class="whead">
+          <circle cx="60" cy="10" r="5" fill="#161616"/><circle cx="73" cy="12" r="4.6" fill="#161616"/>
+          <ellipse cx="66" cy="22" rx="13" ry="12" fill="#fbfbf7" stroke="#e2e4dc" stroke-width="1"/>
+          <ellipse cx="70" cy="20" rx="3.6" ry="4.8" fill="#161616" transform="rotate(-20 70 20)"/>
+          <ellipse cx="61" cy="20" rx="3.2" ry="4.4" fill="#161616" transform="rotate(20 61 20)"/>
+          <circle cx="70.6" cy="19.4" r="1.6" fill="#fff"/><circle cx="61.4" cy="19.4" r="1.4" fill="#fff"/>
+          <ellipse cx="68" cy="27" rx="2.6" ry="1.9" fill="#161616"/>
+          <path d="M65.5 30 Q 68 32.5, 70.5 30" stroke="#161616" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="74.5" cy="27" rx="2.4" ry="1.4" fill="#f5b8b0" opacity=".7"/>
+        </g>
+      </g>
+      <g class="wrose">
+        <path d="M72 30 Q 80 22, 79 10" stroke="#3f8a2c" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M77 20 q 6 -3 8 1 q -5 2 -8 -1z" fill="#4fa63a"/>
+        <circle cx="79" cy="8" r="6.5" fill="url(#rosePetal)"/>
+        <path d="M75.5 7.5 q 3.5 -4.5 7 0 q -2 3.5 -5 2" stroke="#8c0f24" stroke-width="1" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
   <div class="pandas" id="pandas" aria-hidden="true">
     <svg viewBox="0 0 300 200">
       <defs>
@@ -816,13 +866,60 @@
     addEventListener("resize", () => requestAnimationFrame(placePandas));
     setTimeout(placePandas, 0); setTimeout(placePandas, 600);
 
+    /* ===== Little panda walks on all fours: rose with one panda, play-fight with the other, then on to the far side, forever ===== */
+    let walkerBusy = false;
+    (() => {
+      const w = $("walker"), sleep = ms => new Promise(r => setTimeout(r, ms));
+      const W = () => w.getBoundingClientRect().width;
+      const pop = (x, y, ch) => { const e = document.createElement("i"); e.className = "w-pow"; e.textContent = ch; e.style.left = x + "px"; e.style.top = y + "px"; document.body.appendChild(e); setTimeout(() => e.remove(), 950); };
+      let x = -80;
+      const place = () => { w.style.transform = `translateX(${x}px)`; };
+      async function walkTo(tx) {
+        const dist = Math.abs(tx - x), ms = Math.max(400, dist / 55 * 1000);
+        w.classList.add("moving");
+        const a = w.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${tx}px)` }], { duration: ms, easing: "linear", fill: "forwards" });
+        await a.finished; x = tx; place(); a.cancel(); w.classList.remove("moving");
+      }
+      function setFloor() {
+        const p = $("pandas").getBoundingClientRect();
+        w.style.bottom = Math.max(0, innerHeight - p.bottom + (document.body.classList.contains("split") ? 0 : 4)) + "px";
+        w.style.width = (document.body.classList.contains("split") ? 52 : 64) + "px";
+      }
+      async function loop() {
+        await sleep(3500);
+        for (;;) {
+          while (document.hidden) await sleep(1000);
+          setFloor();
+          const A = $("pandaA").getBoundingClientRect(), B = $("pandaB").getBoundingClientRect(), ww = W();
+          x = -ww - 20; place(); w.style.opacity = 1;
+          // 1) walk in to the first panda and show the rose together
+          await walkTo(A.right - ww * .35);
+          walkerBusy = true; w.classList.add("rose"); pandaAct("wave");
+          const r = w.getBoundingClientRect(); pop(r.right - 14, r.top - 10, "♥"); await sleep(900); pop(r.right - 4, r.top - 18, "♥");
+          await sleep(1700); w.classList.remove("rose"); walkerBusy = false;
+          // 2) walk on to the other panda and have a tiny play-fight
+          const B2 = $("pandaB").getBoundingClientRect();
+          if (B2.left - ww * .75 > x + 20) await walkTo(B2.left - ww * .75);
+          walkerBusy = true; w.classList.add("tussle"); pandaAct("fight");
+          const r2 = w.getBoundingClientRect();
+          pop(r2.right - 6, r2.top - 6, "✦"); await sleep(600); pop(r2.right + 2, r2.top + 2, "💥"); await sleep(700); pop(r2.right - 10, r2.top - 14, "✦");
+          await sleep(900); w.classList.remove("tussle"); walkerBusy = false;
+          // 3) say bye and walk off the far side, then start again
+          await walkTo(innerWidth + 30);
+          w.style.opacity = 0; await sleep(2500);
+        }
+      }
+      addEventListener("resize", () => setTimeout(setFloor, 50));
+      loop();
+    })();
+
     /* Pandas take turns: play-fight, laugh, wave */
     const acts = ["fight", "laugh", "wave", "laugh"]; let actN = 0, actT;
     function pandaAct(name) {
       const p = $("pandas"); acts.forEach(a => p.classList.remove(a)); void p.getBoundingClientRect();
       p.classList.add(name); clearTimeout(actT); actT = setTimeout(() => p.classList.remove(name), 3600);
     }
-    setInterval(() => { if (!document.hidden) pandaAct(acts[actN++ % acts.length]); }, 7000);
+    setInterval(() => { if (!document.hidden && !walkerBusy) pandaAct(acts[actN++ % acts.length]); }, 9000);
     setTimeout(() => pandaAct("fight"), 2500);
     /* Pandas react when tapped */
     function pandasHappy() { const p = $("pandas"); p.classList.remove("happy"); void p.getBoundingClientRect(); p.classList.add("happy"); }

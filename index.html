@@ -294,6 +294,15 @@
     .sl.bk { background: repeating-linear-gradient(45deg, #f7cfc9 0 6px, #fff4f1 6px 12px); border-color: #e3574a; cursor: not-allowed; }
     .sl.bk small { color: #b3261e; }
     .sl.ps { opacity: .4; cursor: default; }
+    .sl.mn { background: #fff; border: 2.5px dashed #000; }
+    .minebar { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
+    .minebar .mrow { display: flex; align-items: center; gap: 8px; background: #ffd23f; border: 2.5px solid #000; border-radius: 14px; padding: 7px 8px 7px 12px; font-weight: 800; font-size: .86rem; color: #000; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+    .minebar .mrow span { flex: 1; min-width: 0; }
+    .minebar .mrow b { white-space: nowrap; }
+    .minebar .mrow button { flex: none; background: #000; color: #ffd23f; border: 0; border-radius: 99px; padding: 7px 12px; font: inherit; font-size: .8rem; cursor: pointer; }
+    .minebar .mrow button:disabled { opacity: .5; }
+    .sl.mn small { color: #b3261e; }
+    .btn.undo { background: #fff; color: #b3261e; border: 2px solid #e3574a; margin-top: 10px; font-size: .95rem; }
     .sl.on { background: #ffd23f; border: 2.5px solid #000; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
     .sl.on small { color: #000; }
     .legend { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: .82rem; font-weight: 700; color: var(--ink); flex: none; }
@@ -576,6 +585,7 @@
 
     <main class="layout" id="bookingArea">
       <section class="panel pick" aria-label="Choose a day and hour">
+        <div class="minebar hidden" id="mineBar" aria-live="polite"></div>
         <div class="pick-head">
           <h1>Pick your hour</h1>
           <div class="week">
@@ -655,6 +665,7 @@
           <a class="btn rem alt" id="icsLink" href="#" download="class-reminder.ics">iPhone / other calendar</a>
         </div>
       </div>
+      <button class="btn undo" id="undoBtn" type="button">Booked by mistake? Release this hour</button>
       <button class="btn ghost" id="againBtn" type="button">Book another hour</button>
     </div>
   </div>
@@ -711,7 +722,7 @@
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let weekOffset = 0, selectedDate = null, selectedTime = null;
-    let booked = new Set(), loading = false, loadedWeek = null;
+    let booked = new Set(), loading = false, loadedWeek = null, bookedFresh = false;
     let handAngle = null, dialDateKey = null;
 
     const $ = id => document.getElementById(id);
@@ -976,7 +987,7 @@
       if (!connected) return;
       const mon = mondayOf(weekOffset);
       const fri = new Date(mon); fri.setDate(mon.getDate() + 5);
-      loadedWeek = weekOffset;
+      loadedWeek = weekOffset; bookedFresh = false;
       const ck = "rk-bk-" + dateKey(mon);
       if (!silent) { try { const c = JSON.parse(localStorage.getItem(ck) || "null"); if (c) { booked = new Set(c); silent = true; renderDays(); renderClock(); update(); } } catch (e) {} }
       if (!silent) { loading = true; renderDays(); renderClock(); }
@@ -984,7 +995,7 @@
       try {
         const data = await api("GET", null, dateKey(mon), dateKey(fri));
         if (loadedWeek !== weekOffset) return;
-        booked = new Set(data.booked || []);
+        booked = new Set(data.booked || []); bookedFresh = !!data.ok;
         try { localStorage.setItem(ck, JSON.stringify(data.booked || [])); } catch (e) {}
         if (weekOffset < CONFIG.weeksAhead - 1) afterPaint(() => prefetchWeek(weekOffset + 1));
       } catch (e) {
@@ -993,7 +1004,7 @@
       loading = false;
       let lost = false;
       if (selectedDate && selectedTime && booked.has(`${dateKey(selectedDate)} ${selectedTime}`)) { selectedTime = null; lost = true; }
-      renderDays(); renderClock(silent ? before : null); update();
+      renderDays(); renderClock(silent ? before : null); update(); renderMine();
       if (lost) { setStep(1); showError("Someone else just booked that hour. Pick another free hour."); }
     }
 
@@ -1126,6 +1137,56 @@
       renderList();
     }
 
+    /* ===== The student's own bookings: only this device knows their secret codes ===== */
+    function mine() { try { return JSON.parse(localStorage.getItem("rk-mine") || "{}"); } catch (e) { return {}; } }
+    function saveMine(m) { try { localStorage.setItem("rk-mine", JSON.stringify(m)); } catch (e) {} }
+    function rememberMine(d, t, code) {
+      if (!code) return; const m = mine(), today = dateKey(new Date());
+      for (const k of Object.keys(m)) if (k.split(" ")[0] < today) delete m[k];   // forget old days
+      m[`${d} ${t}`] = code; saveMine(m);
+    }
+    let lastBooking = null;
+    // Top bar on the home screen: the student's own upcoming bookings, each with a Release button
+    function renderMine() {
+      const bar = $("mineBar"); if (!bar) return;
+      const m = mine(), now = new Date(), mon = mondayOf(weekOffset), sat = new Date(mon); sat.setDate(mon.getDate() + 5);
+      let changed = false;
+      const rows = Object.keys(m).filter(k => {
+        const [d, t] = k.split(" "), [y, mo, da] = d.split("-").map(Number), [h, mi] = t.split(":").map(Number);
+        if (new Date(y, mo - 1, da, h, mi) <= now) return false;
+        // booking released elsewhere (e.g. by admin)? forget it once this week's list has loaded
+        if (bookedFresh && loadedWeek === weekOffset && d >= dateKey(mon) && d <= dateKey(sat) && !booked.has(k)) { delete m[k]; changed = true; return false; }
+        return true;
+      }).sort();
+      if (changed) saveMine(m);
+      bar.innerHTML = rows.map(k => {
+        const [d, t] = k.split(" "), [y, mo, da] = d.split("-").map(Number);
+        return `<div class="mrow">📌 <span>Your booking: <b>${fmtDate(new Date(y, mo - 1, da))}</b> · <b>${fmtRange(t)}</b></span><button type="button" data-k="${k}">Release</button></div>`;
+      }).join("");
+      bar.classList.toggle("hidden", !rows.length);
+    }
+    $("mineBar").addEventListener("click", async e => {
+      const b = e.target.closest("button[data-k]"); if (!b) return;
+      const [d, t] = b.dataset.k.split(" "); b.disabled = true;
+      await releaseMine(d, t); renderMine();
+    });
+    async function releaseMine(d, t) {
+      const key = `${d} ${t}`, code = mine()[key];
+      if (!code) return showError("This hour can only be released from the phone or laptop it was booked on.");
+      const [y, mo, da] = d.split("-").map(Number);
+      if (!confirm(`Release your booking for ${fmtDate(new Date(y, mo - 1, da))}, ${fmtRange(t)}?\n\nThe hour becomes free for others.`)) return;
+      try {
+        const res = await api("POST", { action: "cancel", code });
+        if (res.ok || /not found|already/i.test(res.error || "")) {
+          const m = mine(); delete m[key]; saveMine(m);
+          booked.delete(key); renderList(); renderMine(); owlTalk(`Released: ${fmtRange(t)}`);
+          showError(""); loadBooked(true); return true;
+        }
+        showError(res.error || "Could not release. Try again.");
+      } catch (e) { showError("No connection. Check your internet and try again."); }
+      return false;
+    }
+
     /* ===== List view: every hour as a tile ===== */
     function renderList() {
       const box = $("slotList"); if (!box) return;
@@ -1136,6 +1197,7 @@
         else {
           const dt = new Date(selectedDate); dt.setHours(s.h, s.m, 0, 0);
           if (booked.has(`${dk} ${s.key}`)) { st = "bk"; sub = "Booked"; }
+          if (st === "bk" && mine()[`${dk} ${s.key}`] && dt > now) { st = "mn"; sub = "Yours · Release"; }
           else if (dt <= now) { st = "ps"; sub = "Passed"; }
           if (selectedTime === s.key && st === "fr") { st = "on"; sub = "Your pick"; }
         }
@@ -1144,6 +1206,7 @@
     }
     $("slotList").addEventListener("click", e => {
       const b = e.target.closest(".sl"); if (!b || b.disabled) return;
+      if (b.classList.contains("mn")) { releaseMine(dateKey(selectedDate), b.dataset.key); return; }
       if (b.classList.contains("bk")) { owlTalk(`Already booked: ${fmtRange(b.dataset.key)}`); showError(`${fmtRange(b.dataset.key)} is already booked. Pick another free hour.`); return; }
       selectedTime = b.dataset.key; renderClock(new Set(booked)); update(true); owlTalk(`Nice! ${fmtRange(b.dataset.key)}`);
     });
@@ -1231,6 +1294,8 @@
           $("tTime").textContent = range;
           $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (mode ? `<dt>Work mode</dt><dd>${escapeHtml(mode)}</dd>` : "") + (loc ? `<dt>Location</dt><dd>${escapeHtml(loc)}</dd>` : "") + (data.agent ? `<dt>Agent</dt><dd>Agent - ${data.agent}</dd>` : "") + (note ? `<dt>Designation</dt><dd>${escapeHtml(note)}</dd>` : "");
           $("waLink").href = waUrl;
+          rememberMine(dateKey(selectedDate), selectedTime, data.code); booked.add(`${dateKey(selectedDate)} ${selectedTime}`); renderMine(); lastBooking = [dateKey(selectedDate), selectedTime];
+          $("undoBtn").classList.toggle("hidden", !data.code); $("undoBtn").disabled = false; $("undoBtn").textContent = "Booked by mistake? Release this hour"; { const st = $("successBox").querySelector(".stamp"); if (st) st.textContent = "BOOKED"; }
           $("waLink2").href = relMsg ? `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(relMsg)}` : "#";
           $("waLink2").classList.toggle("hidden", !relMsg);
           $("waLink2").classList.remove("now"); $("waLink").classList.remove("done"); $("waLink2").textContent = "Step 2 · Send release link (admin only)";
@@ -1279,6 +1344,12 @@
     $("bookBtn").onclick = () => doBook(false);
     $("nextBtn").onclick = () => { setStep(2); setTimeout(() => $("name").focus({ preventScroll: true }), 50); };
     $("backBtn").onclick = () => setStep(1);
+    $("undoBtn").onclick = async () => {
+      if (!lastBooking) return;
+      const b = $("undoBtn"); b.disabled = true;
+      if (await releaseMine(lastBooking[0], lastBooking[1])) { b.textContent = "Released. This hour is free again."; $("successBox").querySelector(".stamp") && ($("successBox").querySelector(".stamp").textContent = "RELEASED"); }
+      else b.disabled = false;
+    };
     $("againBtn").onclick = () => {
       selectedTime = null; $("note").value = "";
       $("successBox").classList.add("hidden");

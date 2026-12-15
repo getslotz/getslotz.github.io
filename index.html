@@ -1284,10 +1284,11 @@
     const hasAccess = () => { const a = access(); return !!(a && a.status === "Approved"); };
     function renderAccess() {
       const a = access(), bar = $("accBar"), msg = $("accMsg"), btn = $("accBtn");
-      bar.classList.remove("ok", "hidden"); document.body.classList.toggle("noaccess", !(a && a.status === "Approved"));
+      const locked = !(a && a.status === "Approved");
+      bar.classList.remove("ok", "hidden"); document.body.classList.toggle("noaccess", locked);
+      if (locked && typeof setStep === "function") { setStep(1); $("successBox") && $("successBox").classList.contains("hidden") === false && $("againBtn").click(); }
       if (a && a.status === "Approved") { bar.classList.add("hidden"); return; }   // approved: normal screen, nothing extra
       else if (a && a.status === "Pending") { msg.innerHTML = `⏳ <b>Request sent.</b> Wait for admin to approve, then tap Check.`; btn.textContent = "Check"; $("accCheck").classList.add("hidden"); }
-      else if (a && a.status === "Removed") { msg.innerHTML = `🚫 <b>Access removed.</b> Ask again to book.`; btn.textContent = "Request access"; }
       else { msg.innerHTML = `🔑 <b>First time?</b> Get access once, then book any free hour.`; btn.textContent = "Request access"; }
     }
     let accMode = "request";
@@ -1313,6 +1314,7 @@
         $("yayTitle").textContent = first ? `${first}, you got access!` : "You got access!";
         closeAccess(); $("yayBox").classList.remove("hidden"); pandasHappy && pandasHappy();
       }
+      if (prev.status === "Approved" && res.status !== "Approved") { selectedTime = null; update(); }
       renderAccess();
       if (res.status === "Approved" && !quiet) { $("phone").value = phone; if (res.name) $("name").value = res.name; owlTalk("Access on! Pick a free hour."); }
       return res.status;
@@ -1364,7 +1366,7 @@
     };
     $("yayOk").onclick = () => $("yayBox").classList.add("hidden");
     renderAccess();
-    { const a = access(); if (a && a.phone && a.status !== "Approved") afterPaint(() => checkAccess(a.phone, true).catch(() => {})); }
+    { const a = access(); if (a && a.phone) afterPaint(() => checkAccess(a.phone, true).catch(() => {})); }   // every visit: access may have been given or taken away
 
     $("slotList").addEventListener("click", e => {
       const b = e.target.closest(".sl"); if (!b || b.disabled) return;

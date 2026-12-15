@@ -301,6 +301,30 @@
     .sl.bk small { color: #b3261e; }
     .sl.ps { opacity: .4; cursor: default; }
     .sl.mn { background: #fff; border: 2.5px dashed #000; }
+    /* Access: request once, then book */
+    .accbar { margin: 0 0 8px; background: #ffd23f; border: 2.5px solid #000; border-radius: 16px; padding: 9px 10px 8px 12px; color: #000; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+    .accbar .arow { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: .9rem; }
+    .accbar .arow span { flex: 1; min-width: 0; }
+    .accbar .abtn { flex: none; background: #000; color: #ffd23f; border: 0; border-radius: 99px; padding: 9px 14px; font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
+    .accbar .alink { background: none; border: 0; padding: 4px 0 0; font: inherit; font-size: .8rem; font-weight: 700; color: #000; text-decoration: underline; cursor: pointer; }
+    .accbar.ok { background: #e6f4ea; border-color: #2e7d32; box-shadow: none; padding: 6px 12px; }
+    .accbar.ok .abtn, .accbar.ok .alink { display: none; }
+    /* Before access: the access bar stands out, everything else is dimmed */
+    body.noaccess .scene::after { background: rgba(8, 16, 6, .62); transition: background .3s; }
+    body.noaccess .pick > :not(#accBar), body.noaccess .details, body.noaccess #nextBtn, body.noaccess .top, body.noaccess .legend, body.noaccess #pandas { filter: brightness(.42) saturate(.6); transition: filter .3s; }
+    body.noaccess #accBar { position: relative; z-index: 5; box-shadow: 0 0 0 4px rgba(255,210,63,.45), 0 12px 30px rgba(0,0,0,.35); animation: accGlow 2s ease-in-out infinite; }
+    @keyframes accGlow { 50% { box-shadow: 0 0 0 9px rgba(255,210,63,.18), 0 12px 30px rgba(0,0,0,.35); } }
+    @media (prefers-reduced-motion: reduce) { body.noaccess #accBar { animation: none; } }
+    .sheet { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(10,20,8,.55); }
+    .sheet.hidden { display: none; }
+    .sheet .box { position: relative; width: min(420px, 100%); background: #fffdf2; border: 2.5px solid #000; border-radius: 20px; padding: 20px 18px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+    .sheet h2 { font-family: var(--apple); font-weight: 800; font-size: 1.35rem; letter-spacing: -.02em; }
+    .sheet .sub { font-size: .9rem; font-weight: 700; color: var(--mute); margin: 4px 0 12px; }
+    .sheet .x { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #000; color: #ffd23f; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+    .sheet .field { margin-bottom: 10px; }
+    .sheet .field input { width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; font-size: 1rem; }
+    .sheet .err { color: #b8442f; font-weight: 800; font-size: .88rem; min-height: 1.2em; margin: 2px 0 8px; }
+    .sheet .btn { width: 100%; }
     .minebar { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
     .minebar .mrow { display: flex; align-items: center; gap: 8px; background: #ffd23f; border: 2.5px solid #000; border-radius: 14px; padding: 7px 8px 7px 12px; font-weight: 800; font-size: .86rem; color: #000; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
     .minebar .mrow span { flex: 1; min-width: 0; }
@@ -322,6 +346,10 @@
     .details h2 { font-family: var(--apple); font-weight: 800; font-size: 1.3rem; margin-bottom: clamp(8px, 1.4vmin, 14px); }
     .field { margin-bottom: clamp(8px, 1.4vmin, 12px); }
     .field label { display: block; font-size: .85rem; font-weight: 800; margin-bottom: 4px; }
+    .field .hint { display: block; font-size: .78rem; font-weight: 700; color: var(--mute); margin-top: 4px; }
+    .field .hint.ok { color: #2e7d32; }
+    .field .hint.bad { color: #b8442f; }
+    .field input.bad { border-color: #e3574a; box-shadow: 0 0 0 3px rgba(227,87,74,.15); }
     .field input, .field textarea {
       width: 100%; background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 14px;
       padding: clamp(9px, 1.5vmin, 12px) 14px; font-size: 1rem; transition: border-color .2s, box-shadow .2s;
@@ -589,8 +617,40 @@
       <span class="hours" id="hoursText"></span>
     </header>
 
+    <div class="sheet hidden" id="accSheet" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+      <div class="box">
+        <button class="x" id="accClose" type="button" aria-label="Close">×</button>
+        <h2 id="accTitle">Request access</h2>
+        <p class="sub" id="accSub">One-time step. Admin approves you once, then you can book any free hour.</p>
+        <div class="field" id="accNameField">
+          <label for="accName">Full name</label>
+          <input id="accName" type="text" placeholder="e.g. Anushka Patil" autocomplete="name">
+          <small class="hint" id="accNameHint">Write your name and surname, both.</small>
+        </div>
+        <div class="field">
+          <label for="accPhone">Mobile number</label>
+          <input id="accPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="10-digit mobile number" autocomplete="tel-national">
+        </div>
+        <p class="err" id="accErr" role="alert"></p>
+        <button class="btn wa" id="accSend" type="button">Send request on WhatsApp</button>
+      </div>
+    </div>
+
+    <div class="sheet hidden" id="yayBox" role="dialog" aria-modal="true" aria-labelledby="yayTitle">
+      <div class="box" style="text-align:center">
+        <div style="font-size:3rem;line-height:1">🎉</div>
+        <h2 id="yayTitle" style="margin-top:6px">You got access!</h2>
+        <p class="sub" id="yayText">You can book your slot now. Pick any free hour.</p>
+        <button class="btn go" id="yayOk" type="button" style="background:#ffd23f;color:#000;box-shadow:inset 0 0 0 2.5px #000">Book my slot</button>
+      </div>
+    </div>
+
     <main class="layout" id="bookingArea">
       <section class="panel pick" aria-label="Choose a day and hour">
+        <div class="accbar" id="accBar" aria-live="polite">
+          <div class="arow"><span id="accMsg">🔑 <b>First time?</b> Get access once, then book any free hour.</span><button class="abtn" id="accBtn" type="button">Request access</button></div>
+          <button class="alink hidden" id="accCheck" type="button">Already have access? Check here</button>
+        </div>
         <div class="minebar hidden" id="mineBar" aria-live="polite"></div>
         <div class="pick-head">
           <h1>Pick your hour</h1>
@@ -620,8 +680,9 @@
         <button class="back mobile-only" id="backBtn" type="button">‹ Change hour</button>
         <h2>Your details</h2>
         <div class="field">
-          <label for="name">Name</label>
-          <input id="name" type="text" placeholder="Your full name" autocomplete="name">
+          <label for="name">Full name</label>
+          <input id="name" type="text" placeholder="e.g. Anushka Patil" autocomplete="name" aria-describedby="nameHint">
+          <small class="hint" id="nameHint">Write your name and surname, both.</small>
         </div>
         <div class="field">
           <label for="phone">Mobile number</label>
@@ -1211,8 +1272,100 @@
         return `<button type="button" class="sl ${st}" data-key="${s.key}" ${st === "ps" ? "disabled" : ""}>${slotText(s)}<small>${sub}</small></button>`;
       }).join("");
     }
+    /* ===== Access: a student must be approved once before booking ===== */
+    function access() { try { return JSON.parse(localStorage.getItem("rk-access") || "null"); } catch (e) { return null; } }
+    function saveAccess(a) { try { localStorage.setItem("rk-access", JSON.stringify(a)); } catch (e) {} }
+    const hasAccess = () => { const a = access(); return !!(a && a.status === "Approved"); };
+    function renderAccess() {
+      const a = access(), bar = $("accBar"), msg = $("accMsg"), btn = $("accBtn");
+      bar.classList.remove("ok", "hidden"); document.body.classList.toggle("noaccess", !(a && a.status === "Approved"));
+      if (a && a.status === "Approved") { bar.classList.add("hidden"); return; }   // approved: normal screen, nothing extra
+      else if (a && a.status === "Pending") { msg.innerHTML = `⏳ <b>Request sent.</b> Wait for admin to approve, then tap Check.`; btn.textContent = "Check"; $("accCheck").classList.add("hidden"); }
+      else if (a && a.status === "Removed") { msg.innerHTML = `🚫 <b>Access removed.</b> Ask again to book.`; btn.textContent = "Request access"; }
+      else { msg.innerHTML = `🔑 <b>First time?</b> Get access once, then book any free hour.`; btn.textContent = "Request access"; }
+    }
+    let accMode = "request";
+    function openAccess(mode, why) {
+      accMode = mode; const a = access() || {};
+      $("accTitle").textContent = mode === "check" ? "Check your access" : "Request access";
+      $("accSub").textContent = why || (mode === "check" ? "Enter the mobile number you asked access with." : "One-time step. Admin approves you once, then you can book any free hour.");
+      $("accNameField").classList.toggle("hidden", mode === "check");
+      $("accSend").textContent = mode === "check" ? "Check access" : "Send request on WhatsApp";
+      $("accSend").className = mode === "check" ? "btn go" : "btn wa";
+      $("accName").value = a.name || $("name").value || ""; $("accPhone").value = a.phone || $("phone").value || "";
+      $("accErr").textContent = ""; $("accSheet").classList.remove("hidden");
+      setTimeout(() => (mode === "check" || $("accName").value ? $("accPhone") : $("accName")).focus(), 50);
+    }
+    const closeAccess = () => $("accSheet").classList.add("hidden");
+    async function checkAccess(phone, quiet) {
+      const res = await api("POST", { action: "status", phone });
+      if (!res.ok) throw new Error(res.error || "Could not check. Try again.");
+      const prev = access() || {};
+      saveAccess({ phone, name: res.name || prev.name || "", status: res.status });
+      if (res.status === "Approved" && prev.status !== "Approved") {   // just approved: say it once
+        const first = String(res.name || prev.name || "").split(" ")[0];
+        $("yayTitle").textContent = first ? `${first}, you got access!` : "You got access!";
+        closeAccess(); $("yayBox").classList.remove("hidden"); pandasHappy && pandasHappy();
+      }
+      renderAccess();
+      if (res.status === "Approved" && !quiet) { $("phone").value = phone; if (res.name) $("name").value = res.name; owlTalk("Access on! Pick a free hour."); }
+      return res.status;
+    }
+    $("accBtn").onclick = async () => {
+      const a = access();
+      if (a && a.status === "Pending") {
+        const b = $("accBtn"); b.disabled = true; b.textContent = "Checking…";
+        try { const st = await checkAccess(a.phone); if (st !== "Approved") owlTalk("Not approved yet. Try again a bit later."); }
+        catch (e) { owlTalk("No connection. Try again."); }
+        b.disabled = false; renderAccess(); return;
+      }
+      openAccess("request");
+    };
+    $("accCheck").onclick = () => openAccess("check");
+    $("accClose").onclick = closeAccess;
+    $("accSheet").addEventListener("click", e => { if (e.target === $("accSheet")) closeAccess(); });
+    $("accName").addEventListener("input", () => { const m = nameProblem($("accName").value); $("accNameHint").textContent = m || `✓ Looks good: ${tidyName($("accName").value)}`; $("accNameHint").className = "hint " + (m ? (nameWords($("accName").value).length > 1 ? "bad" : "") : "ok"); });
+    $("accSend").onclick = async () => {
+      const phone = $("accPhone").value.replace(/\D/g, "").slice(-10), err = $("accErr"), btn = $("accSend");
+      if (phone.length !== 10) { $("accPhone").focus(); return err.textContent = "Enter a 10-digit mobile number."; }
+      if (accMode === "check") {
+        btn.disabled = true; btn.textContent = "Checking…";
+        try {
+          const st = await checkAccess(phone);
+          if (st === "Approved") { closeAccess(); }
+          else err.textContent = st === "Pending" ? "Your request is waiting for admin approval." : st === "Removed" ? "Your access was removed. Send a new request." : "No access yet for this number. Send a request first.";
+        } catch (e) { err.textContent = e.message; }
+        btn.disabled = false; btn.textContent = "Check access"; return;
+      }
+      const name = tidyName($("accName").value), np = nameProblem($("accName").value);
+      if (np) { $("accName").focus(); return err.textContent = np; }
+      const waWin = window.open("", "_blank");
+      btn.disabled = true; btn.textContent = "Sending…"; err.textContent = "";
+      try {
+        const res = await api("POST", { action: "request", name, phone });
+        if (!res.ok) throw new Error(res.error || "Could not send. Try again.");
+        saveAccess({ phone, name, status: res.status });
+        $("name").value = name; $("phone").value = phone; renderAccess();
+        if (res.status === "Approved") { if (waWin) waWin.close(); closeAccess(); saveAccess({ phone, name, status: "None" }); await checkAccess(phone, true); }
+        else {
+          const req = `👋 Hello, I'm ${name}. Please give me access to book hours.` + (res.code ? `\n\n✅ To approve (admin only): ${SITE}admin.html#a=${res.code}` : "");
+          const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(req)}`;
+          if (waWin && !waWin.closed) waWin.location.href = url; else location.href = url;
+          closeAccess(); owlTalk("Request sent! You can book once admin approves.");
+        }
+      } catch (e) { if (waWin) waWin.close(); err.textContent = e.message || "No connection. Try again."; }
+      btn.disabled = false; btn.textContent = "Send request on WhatsApp";
+    };
+    $("yayOk").onclick = () => $("yayBox").classList.add("hidden");
+    renderAccess();
+    { const a = access(); if (a && a.phone && a.status !== "Approved") afterPaint(() => checkAccess(a.phone, true).catch(() => {})); }
+
     $("slotList").addEventListener("click", e => {
       const b = e.target.closest(".sl"); if (!b || b.disabled) return;
+      if (!b.classList.contains("bk") && !b.classList.contains("mn") && !hasAccess()) {
+        const a = access();
+        return openAccess(a && a.status === "Pending" ? "check" : "request", a && a.status === "Pending" ? "Your request is waiting for admin approval. Check here once approved." : "Get access first. Admin approves once, then you can book this hour.");
+      }
       if (b.classList.contains("mn")) { releaseMine(dateKey(selectedDate), b.dataset.key); return; }
       if (b.classList.contains("bk")) { owlTalk(`Already booked: ${fmtRange(b.dataset.key)}`); showError(`${fmtRange(b.dataset.key)} is already booked. Pick another free hour.`); return; }
       selectedTime = b.dataset.key; renderClock(new Set(booked)); update(true); owlTalk(`Nice! ${fmtRange(b.dataset.key)}`);
@@ -1244,6 +1397,33 @@
     }
     function setStep(n) { document.body.classList.toggle("step2", n === 2); if (n === 2 && !isPhonePortrait()) document.body.classList.remove("step2"); }
     function showError(msg) { $("error").textContent = msg; }
+    // Name check: exactly name + surname, letters only, 3+ letters each, no junk or test names
+    const nameWords = v => v.trim().split(/\s+/).filter(Boolean);
+    const JUNK = new Set(["test","testing","tester","abc","abcd","xyz","asd","asdf","qwe","qwer","qwerty","demo","sample","dummy","fake","name","surname","first","last","user","admin","null","none","nil","xxx","yyy","zzz","aaa","hello","hii","hey","student","person","mr","mrs","ms"]);
+    function nameProblem(v) {
+      const w = nameWords(v);
+      if (!w.length) return "Write your name and surname, both.";
+      if (w.length === 1) return "Add your surname too, e.g. Anushka Patil.";
+      if (w.length > 2) return "Only name and surname (2 words), e.g. Anushka Patil.";
+      if (w.some(x => /[^\p{L}]/u.test(x))) return "Use letters only. No numbers or symbols.";
+      if (w.some(x => [...x].length < 3)) return "Each word needs at least 3 letters.";
+      const lw = w.map(x => x.toLowerCase());
+      if (lw.some(x => JUNK.has(x)) || lw.some(x => /^(.)\1+$/u.test(x)) || lw.some(x => /(.)\1\1/u.test(x)) || lw[0] === lw[1] || lw.some(x => /^[a-z]+$/.test(x) && !/[aeiouy]/.test(x)))
+        return "Please write your real name and surname.";
+      return "";
+    }
+    const fullNameOk = v => !nameProblem(v);
+    const tidyName = v => nameWords(v).map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join(" ");
+    function nameHint(strict) {
+      const v = $("name").value, h = $("nameHint"), msg = nameProblem(v), ok = !msg, w = nameWords(v);
+      h.classList.toggle("ok", ok); h.classList.toggle("bad", !ok && (strict || w.length > 1));
+      $("name").classList.toggle("bad", !ok && strict);
+      if (ok && /surname/.test($("error").textContent)) $("error").textContent = "";
+      h.textContent = ok ? `✓ Looks good: ${tidyName(v)}` : msg;
+      return ok;
+    }
+    $("name").addEventListener("input", () => nameHint(false));
+    $("name").addEventListener("blur", () => { if ($("name").value.trim()) nameHint(true); });
     function setBusy(btn, busy, text) {
       const lab = btn.querySelector(".label");
       if (busy) { btn.dataset.txt = lab.textContent; lab.innerHTML = `<span class="spin" aria-hidden="true"></span> Booking…`; }
@@ -1271,11 +1451,11 @@
     /* ===== Book ===== */
     async function doBook(viaWhatsApp) {
       $("error").textContent = "";
-      const name = $("name").value.trim(), phone = $("phone").value.trim(), note = $("note").value.trim();
+      const name = tidyName($("name").value), phone = $("phone").value.trim(), note = $("note").value.trim();
       const mode = "", loc = "";   // work mode and location are not asked any more
       if (!connected) return showError("Booking isn't connected yet.");
       if (!selectedDate || !selectedTime) return showError("Choose a day and a free hour first.");
-      if (!name) { $("name").focus(); return showError("Enter your name."); }
+      if (!nameHint(true)) { $("name").focus(); return showError(nameProblem($("name").value) || "Enter your name and surname."); }
       if (!/^[0-9+\s-]{10,15}$/.test(phone)) { $("phone").focus(); return showError("Enter a 10-digit mobile number."); }
       if (!note) { $("note").focus(); return showError("Enter your designation."); }
 
@@ -1301,6 +1481,7 @@
           $("tTime").textContent = range;
           $("tInfo").innerHTML = `<dt>Name</dt><dd>${escapeHtml(name)}</dd><dt>Mobile</dt><dd>${escapeHtml(phone)}</dd>` + (mode ? `<dt>Work mode</dt><dd>${escapeHtml(mode)}</dd>` : "") + (loc ? `<dt>Location</dt><dd>${escapeHtml(loc)}</dd>` : "") + (data.agent ? `<dt>Agent</dt><dd>Agent - ${data.agent}</dd>` : "") + (note ? `<dt>Designation</dt><dd>${escapeHtml(note)}</dd>` : "");
           $("waLink").href = waUrl;
+          saveAccess({ phone: phone.replace(/\D/g, "").slice(-10), name, status: "Approved" }); renderAccess();
           rememberMine(dateKey(selectedDate), selectedTime, data.code); booked.add(`${dateKey(selectedDate)} ${selectedTime}`); renderMine(); lastBooking = [dateKey(selectedDate), selectedTime];
           $("undoBtn").classList.toggle("hidden", !data.code); $("undoBtn").disabled = false; $("undoBtn").textContent = "Booked by mistake? Release this hour"; { const st = $("successBox").querySelector(".stamp"); if (st) st.textContent = "BOOKED"; }
           $("waLink2").href = relMsg ? `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(relMsg)}` : "#";
@@ -1315,6 +1496,7 @@
             else setTimeout(() => { location.href = waUrl; }, 1200);
           }
         } else if (data.needAccess) {
+          saveAccess({ phone: phone.replace(/\D/g, "").slice(-10), name, status: /removed/i.test(data.error || "") ? "Removed" : "Pending" }); renderAccess();
           const when = `${fmtDate(selectedDate)} ${selectedDate.getFullYear()}, ${fmtRange(selectedTime)}`;
           const req = `👋 Hello, I'm ${name}. Please give me access to book hours.` + (data.code ? `\n\n✅ To approve (admin only): ${SITE}admin.html#a=${data.code}` : "");
           const reqUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(req)}`;
@@ -1372,6 +1554,7 @@
     if (demo) $("setupWarn").classList.remove("hidden");
 
     try { const me = JSON.parse(localStorage.getItem("rk-me") || "null"); if (me) { $("name").value = me.name || ""; $("phone").value = me.phone || ""; $("mode").value = me.mode || ""; $("loc").value = me.loc || ""; } } catch (e) {}
+    if ($("name").value.trim()) nameHint(false);
     renderDays(); renderClock(); update(); loadBooked();
     setTimeout(() => owlTalk("Hi! Pick a free hour."), 1200);
     setInterval(() => {

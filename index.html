@@ -293,8 +293,13 @@
     .sl { border: 2px solid #4f9a37; background: #d6ecc8; border-radius: 9px; padding: 4px 2px; font-weight: 900; font-size: .74rem; color: #000;
       cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; letter-spacing: .02em; transition: transform .2s var(--spring); }
     .sl { white-space: nowrap; }
+    /* Equal columns that never spill past the screen, on any phone font */
+    .slot-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sl { min-width: 0; overflow: hidden; }
+    @media (max-width: 760px) { body .slot-list .sl { font-size: clamp(.58rem, 2.8vw, .74rem); letter-spacing: 0; padding-left: 1px; padding-right: 1px; } }
+    @media (max-width: 350px) { body .slot-list .sl { font-size: .56rem; } body .slot-list { gap: 4px; } }
     @media (max-height: 720px) and (max-width: 760px) { .sl { padding: 3px 2px; font-size: .7rem; border-radius: 9px; } .sl small { font-size: .52rem; } .slot-list { gap: 5px; padding: 6px; } }
-    @media (min-width: 761px) { .slot-list { grid-template-columns: repeat(5, 1fr); max-width: 600px; margin: 0 auto; } .sl { font-size: .82rem; } }
+    @media (min-width: 761px) { .slot-list { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 600px; margin: 0 auto; } .sl { font-size: .82rem; } }
     .sl small { font-size: .54rem; font-weight: 800; color: #2f6b22; letter-spacing: .04em; }
     .sl:active { transform: scale(.95); }
     .sl.bk { background: repeating-linear-gradient(45deg, #f7cfc9 0 6px, #fff4f1 6px 12px); border-color: #e3574a; cursor: not-allowed; }
@@ -312,6 +317,7 @@
     /* Before access: the access bar stands out, everything else is dimmed */
     body.noaccess .scene::after { background: rgba(8, 16, 6, .62); transition: background .3s; }
     body.noaccess .pick > :not(#accBar), body.noaccess .details, body.noaccess #nextBtn, body.noaccess .top, body.noaccess .legend, body.noaccess #pandas { filter: brightness(.42) saturate(.6); transition: filter .3s; }
+    body.noaccess .pick > :not(#accBar), body.noaccess .details, body.noaccess #nextBtn, body.noaccess .top, body.noaccess .legend { pointer-events: none; user-select: none; }   /* only Request access can be tapped */
     body.noaccess #accBar { position: relative; z-index: 5; box-shadow: 0 0 0 4px rgba(255,210,63,.45), 0 12px 30px rgba(0,0,0,.35); animation: accGlow 2s ease-in-out infinite; }
     @keyframes accGlow { 50% { box-shadow: 0 0 0 9px rgba(255,210,63,.18), 0 12px 30px rgba(0,0,0,.35); } }
     @media (prefers-reduced-motion: reduce) { body.noaccess #accBar { animation: none; } }

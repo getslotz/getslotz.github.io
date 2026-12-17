@@ -752,6 +752,7 @@
       endHour: 24,        // closing time (24h) → 24 = 12 midnight (keep same as Code.gs)
       slotMinutes: 60,    // length of each slot                (keep same as Code.gs)
       breaks: [],         // slots to skip, e.g. ["13:00"] for lunch (keep same as Code.gs)
+      alwaysBooked: ["12:00", "16:00"],   // 12 pm – 1 pm and 4 pm – 5 pm: shown as Booked every day (same as BREAKS in Code.gs)
       weeksAhead: 4       // how many weeks people can book ahead
     };
     /* =============================== */
@@ -843,7 +844,7 @@
       const now = new Date(), dk = dateKey(date);
       return slotList().filter(s => {
         const dt = new Date(date); dt.setHours(s.h, s.m, 0, 0);
-        return dt > now && !booked.has(`${dk} ${s.key}`);
+        return dt > now && !booked.has(`${dk} ${s.key}`) && !CONFIG.alwaysBooked.includes(s.key);
       });
     }
 
@@ -1149,7 +1150,7 @@
         if (loading || !selectedDate) cls += loading ? " loading" : " past";
         else {
           const dt = new Date(selectedDate); dt.setHours(s.h, s.m, 0, 0);
-          const isBooked = booked.has(`${dk} ${s.key}`);
+          const isBooked = booked.has(`${dk} ${s.key}`) || CONFIG.alwaysBooked.includes(s.key);
           if (isBooked) { cls += " booked"; label += ", booked"; }
           else if (dt <= now) { cls += " past"; label += ", passed"; }
           else { cls += " free"; label += ", free"; focusable = true; }
@@ -1270,7 +1271,7 @@
         if (loading || !selectedDate) { st = "ps"; sub = loading ? "…" : ""; }
         else {
           const dt = new Date(selectedDate); dt.setHours(s.h, s.m, 0, 0);
-          if (booked.has(`${dk} ${s.key}`)) { st = "bk"; sub = "Booked"; }
+          if (booked.has(`${dk} ${s.key}`) || CONFIG.alwaysBooked.includes(s.key)) { st = "bk"; sub = "Booked"; }
           if (st === "bk" && mine()[`${dk} ${s.key}`] && dt > now) { st = "mn"; sub = "Yours · Release"; }
           else if (dt <= now) { st = "ps"; sub = "Passed"; }
           if (selectedTime === s.key && st === "fr") { st = "on"; sub = "Your pick"; }
